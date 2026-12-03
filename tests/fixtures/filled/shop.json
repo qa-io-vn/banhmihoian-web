@@ -1,0 +1,16 @@
+{
+  "address": "Số 1 Đường Thử, Phường Thử, TP Thử",
+  "mapsLink": "https://maps.app.goo.gl/thu123",
+  "phone": "0900 000 000",
+  "zalo": "https://zalo.me/0900000000",
+  "facebook": "https://www.facebook.com/trang-thu",
+  "parking": { "vi": "Gửi xe máy trước cửa", "en": "Motorbikes park at the door" },
+  "legalName": "Hộ kinh doanh Thử",
+  "hours": [
+    { "days": [1, 2, 3, 4, 5], "vi": "Thứ Hai – Thứ Sáu", "en": "Mon – Fri", "open": "06:00", "close": "20:00" },
+    { "days": [6, 0], "vi": "Thứ Bảy – Chủ Nhật", "en": "Sat – Sun", "open": "06:30", "close": "21:00" }
+  ],
+  "holidays": { "vi": "Nghỉ mùng 1 Tết", "en": "Closed on Tết day one" },
+  "ordering": { "vi": "Mua tại quầy hoặc mang đi.", "en": "Buy at the counter or take away." },
+  "story": { "vi": "Câu chuyện thử của quán.", "en": "A test story of the shop." }
+}
