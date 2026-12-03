@@ -98,7 +98,7 @@ function menu(d, lang) {
   const note = text(d.menu.note, lang);
   const head = `<div class="w page-h"><h1>${t.menuTitle}</h1>${d.known.menu && note ? tx(d.menu.note, lang, 'p', 'sub') : ''}</div>`;
   if (!d.known.menu) {
-    return `${head}<div class="w"><div class="soon">${art(lang, 'mon-o-banh.svg', 96, 96)}<p>${t.menuSoon}</p></div></div>`;
+    return `${head}<div class="w menu-soon"><div class="soon">${art(lang, 'mon-o-banh.svg', 96, 96)}<p>${t.menuSoon}</p></div><div class="paper">${art(lang, 'con-dau.svg', 220, 220, { alt: t.stampAlt })}</div></div>`;
   }
   const cats = d.menu.categories.filter((c) => c.items.length);
   const side = cats.length > 1 ? `<nav class="side" aria-label="${t.menuGroups}">${cats.map((c) => `<a href="#${esc(c.id)}">${tx({ vi: c.vi, en: c.en }, lang)}</a>`).join('')}</nav>` : '';

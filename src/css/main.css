@@ -215,3 +215,9 @@ section.s { padding: 64px 0; }
   .s h2, .sub, .page-h h1, .hero h1 { overflow-wrap: anywhere; }
 }
 .mb { margin-bottom: 22px; }
+/* the empty menu page: the "posted soon" line over the stamp on kraft paper, so the page is not a blank band */
+.menu-soon { padding-bottom: 64px; }
+.menu-soon .soon { margin-bottom: 20px; }
+.paper { max-width: 760px; display: flex; justify-content: center; padding: 34px; border-radius: 8px; background: var(--giay) repeating-linear-gradient(0deg, rgba(43, 33, 24, 0.05) 0 1px, transparent 1px 7px); }
+.paper img { transform: rotate(-8deg); }
+@media (max-width: 700px) { .menu-soon { padding-bottom: 40px; } .paper img { width: 170px; } }
