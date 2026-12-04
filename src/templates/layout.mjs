@@ -1,6 +1,6 @@
-import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, pageUrl, mapsUrl, phoneDigits, filled, nbsp } from './lib.mjs';
-import { WORDMARK, WORDMARK_FOOT, MARK_SMALL } from './kit-art.mjs';
-import { S } from './strings.mjs';
+import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, pageUrl, mapsUrl, phoneDigits, filled, nbsp, addressText } from './lib.mjs';
+import { roofMark } from './motifs.mjs';
+import { S, BRAND } from './strings.mjs';
 
 /** The page's Content-Security-Policy: nothing is loaded from outside the site, nothing is sent anywhere. */
 export const CSP = [
@@ -8,19 +8,19 @@ export const CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self'",
+  "font-src 'self'",
   "connect-src 'none'",
   "form-action 'none'",
   "base-uri 'self'",
   "object-src 'none'",
 ].join('; ');
 
-/** An <img> of a drawing in src/art/ (all are SVG). alt="" marks decoration. */
-export const art = (lang, file, w, h, { alt = '', cls = '', lazy = false } = {}) =>
-  `<img${cls ? ` class="${cls}"` : ''} src="${asset(lang, `art/${file}`)}" width="${w}" height="${h}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''}>`;
+/** An <img> of a dish photo (src/photos/<name>.webp, 560 px wide ovals cut from the menu board). */
+export const photo = (lang, name, alt, { cls = 'ph', lazy = true, w = 560, h = 376 } = {}) =>
+  `<img class="${cls}" src="${asset(lang, `photos/${name}.webp`)}" width="${w}" height="${h}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
 
-/** The drawn lettering "BÁNH MÌ / HỘI AN", inline so it can take the theme's ink (currentColor). */
-const wordmark = (w, wm = WORDMARK) => `<svg class="wm" width="${w}" height="${Math.round((w * wm.H) / wm.W)}" viewBox="0 0 ${wm.W} ${wm.H}" aria-hidden="true" focusable="false">${wm.svg}</svg>`;
-const markSmall = (s) => `<svg class="mk" width="${s}" height="${s}" viewBox="0 0 512 512" aria-hidden="true" focusable="false">${MARK_SMALL}</svg>`;
+/** The roof mark, inline (follows the theme's colours). */
+export const mark = (size, cls = 'mk') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${roofMark()}</svg>`;
 
 /** schema.org data for crawlers: only what data/*.json already says, never a guess. */
 export function jsonLd(d, lang) {
@@ -29,6 +29,7 @@ export function jsonLd(d, lang) {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
     name: site.name,
+    alternateName: site.alternateName || BRAND,
     slogan: S[lang].tagline,
     url: pageUrl(site.url, PAGES[0][lang]),
     image: site.url + site.ogImage,
@@ -36,7 +37,10 @@ export function jsonLd(d, lang) {
     inLanguage: lang,
   };
   if (d.known.menu) out.hasMenu = pageUrl(site.url, PAGES[1][lang]);
-  if (filled(shop.address)) out.address = { '@type': 'PostalAddress', streetAddress: shop.address, addressCountry: 'VN' };
+  if (d.known.address) {
+    const parts = shop.addressParts && typeof shop.addressParts === 'object' ? shop.addressParts : { streetAddress: addressText(shop, 'vi') };
+    out.address = { '@type': 'PostalAddress', ...parts, addressCountry: 'VN' };
+  }
   const phone = phoneDigits(shop.phone);
   if (phone) out.telephone = phone;
   const maps = mapsUrl(shop);
@@ -47,6 +51,7 @@ export function jsonLd(d, lang) {
     const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     out.openingHoursSpecification = shop.hours.map((r) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: r.days.map((x) => `https://schema.org/${DAY[x]}`), opens: r.open, closes: r.close }));
   }
+  if (d.known.payment) out.paymentAccepted = lang === 'vi' ? 'Chuyển khoản qua mã QR ngân hàng' : 'Bank transfer by QR code';
   return out;
 }
 
@@ -62,16 +67,19 @@ function langSwitch(key, lang) {
   ).join('')}</div>`;
 }
 
+/** The wordmark: the roof mark, "HoiAn Bread" small above the serif "Bánh Mì Hội An". */
+const wordmark = (d) => `${mark(44)}<span class="wm"><span class="wm-sub" lang="en">${BRAND}</span><span class="wm-name">${esc(d.site.name)}</span></span>`;
+
 function header(d, page, lang) {
   const t = S[lang];
   const links = PAGES.map((p) => `<li><a href="${href(p.key, lang)}"${p.key === page.key ? ' aria-current="page"' : ''}>${t.nav[p.key]}</a></li>`).join('');
   return `<header class="site-header">
   <div class="w bar">
-    <a class="logo" href="${href('home', lang)}" aria-label="${esc(t.home)}">${markSmall(46)}${wordmark(120)}</a>
+    <a class="logo" href="${href('home', lang)}">${wordmark(d)}</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="${t.openMenu}" data-close="${t.closeMenu}"><span class="sr-only">${t.openMenu}</span><span class="bars" aria-hidden="true"></span></button>
     <div class="nav-panel" id="site-nav">
       <nav aria-label="${t.navLabel}"><ul>${links}</ul></nav>
-      <div class="r">${langSwitch(page.notFound ? 'home' : page.key, lang)}${directions(d, lang, 'btn inv')}</div>
+      <div class="r">${langSwitch(page.notFound ? 'home' : page.key, lang)}${directions(d, lang, 'btn acc')}</div>
     </div>
   </div>
 </header>`;
@@ -82,10 +90,11 @@ function footer(d, lang) {
   const { shop } = d;
   const links = PAGES.map((p) => `<li><a href="${href(p.key, lang)}">${t.nav[p.key]}</a></li>`).join('');
   const phone = phoneDigits(shop.phone);
+  const addr = addressText(shop, lang);
   // the legal line holds only the parts the shop has given; with none, there is no line at all
   const parts = [
     filled(shop.legalName) ? `${t.legalLabel} ${esc(shop.legalName.replace(/^Hộ kinh doanh\s+/i, ''))}` : '',
-    filled(shop.address) ? esc(shop.address) : '',
+    addr ? esc(addr) : '',
     phone ? `<a href="tel:${phone}">${nbsp(shop.phone)}</a>` : '',
   ].filter(Boolean);
   const social = [
@@ -94,7 +103,7 @@ function footer(d, lang) {
   ].filter(Boolean);
   return `<footer class="site-footer">
   <div class="w foot">
-    <div class="foot-brand">${wordmark(190, WORDMARK_FOOT)}<p>${esc(t.tagline)}</p></div>
+    <div class="foot-brand"><span class="logo-foot">${wordmark(d)}</span><p>${esc(t.tagline)}</p></div>
     <nav aria-label="${t.footerNav}"><ul class="foot-links">${links}${social.map((s) => `<li>${s}</li>`).join('')}</ul></nav>
     ${parts.length ? `<p class="legal">${parts.join(' · ')}</p>` : ''}
   </div>
@@ -139,7 +148,7 @@ ${page.notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonic
 <meta property="og:image" content="${esc(og)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(t.logoAlt)}">
+<meta property="og:image:alt" content="${esc(t.ogAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${esc(og)}">
 <link rel="icon" href="${r}favicon.svg" type="image/svg+xml">
@@ -159,5 +168,3 @@ ${footer(d, lang)}
 </html>
 `;
 }
-
-

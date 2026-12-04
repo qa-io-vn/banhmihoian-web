@@ -1,15 +1,15 @@
 // Loads and checks data/site.json, data/shop.json and data/menu.json. The build refuses a file that would put a wrong
 // or broken fact on the page; an empty value (null, "", [] or a "[...]" place-holder) is always allowed: its block is
 // simply left out.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { filled, PHONE_RE } from './lib.mjs';
+import { filled, PHONE_RE, SERVICES } from './lib.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** The drawings a dish can use ("art"), as in src/art/mon-<art>.svg. */
-export const ART = ['banh-mi', 'banh-mi-nuong', 'banh-mi-ga', 'banh-mi-trung', 'banh-mi-chay', 'banh-mi-pate', 'o-banh', 'nuoc', 'ca-phe', 'rau', 'ot', 'pa-te', 'trung'];
+/** The photos a dish can use ("photo"): src/photos/<photo>.webp, cut from the menu board by scripts/crop-photos.mjs. */
+export const PHOTOS = readdirSync(path.join(ROOT, 'src', 'photos')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort();
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -44,11 +44,20 @@ export function validateShop(s) {
   const f = 'shop.json';
   for (const k of ['address', 'mapsLink', 'phone', 'zalo', 'facebook', 'legalName']) {
     if (!(k in s)) fail(f, `"${k}" must be present (null until the shop gives it)`);
-    if (!optStr(s[k])) fail(f, `"${k}" must be a text or null`);
+    if (k === 'address' ? !optPair(s[k]) : !optStr(s[k])) fail(f, `"${k}" must be a text${k === 'address' ? ', { "vi": ..., "en": ... }' : ''} or null`);
   }
-  for (const k of ['parking', 'holidays', 'ordering', 'story']) if (!optPair(s[k] ?? null)) fail(f, `"${k}" must be { "vi": ..., "en": ... } or null`);
+  if (s.mapsName !== undefined && !optStr(s.mapsName)) fail(f, 'mapsName must be a text or null');
+  if (s.addressParts !== undefined && s.addressParts !== null) {
+    const p = s.addressParts;
+    if (typeof p !== 'object' || Array.isArray(p) || !Object.entries(p).every(([k, v]) => ['streetAddress', 'addressLocality', 'addressRegion', 'postalCode'].includes(k) && isStr(v)))
+      fail(f, 'addressParts may only hold streetAddress, addressLocality, addressRegion, postalCode (texts)');
+  }
+  if (s.services !== undefined && s.services !== null && !(Array.isArray(s.services) && s.services.every((x) => SERVICES.includes(x)) && new Set(s.services).size === s.services.length))
+    fail(f, `services must list some of ${SERVICES.join(', ')} (each once)`);
+  for (const k of ['parking', 'holidays', 'ordering', 'payment', 'story']) if (!optPair(s[k] ?? null)) fail(f, `"${k}" must be { "vi": ..., "en": ... } or null`);
   if (filled(s.phone) && !PHONE_RE.test(s.phone.trim())) fail(f, 'phone must look like a Vietnamese number (0... or +84...) or be null');
   if (filled(s.mapsLink) && !/^https:\/\/(maps\.app\.goo\.gl|(www\.)?google\.[a-z.]+\/maps|goo\.gl\/maps)\//.test(s.mapsLink)) fail(f, 'mapsLink must be a Google Maps https link or null');
+  if (filled(s.mapsLink) && /[?#]/.test(s.mapsLink)) fail(f, 'mapsLink must not carry ?… or #… (drop the tracking part, such as ?g_st=ic)');
   if (filled(s.zalo) && !/^https:\/\/zalo\.me\/[^\s]+$/.test(s.zalo)) fail(f, 'zalo must be a https://zalo.me/... link or null');
   if (filled(s.facebook) && !/^https:\/\/(www\.|m\.)?facebook\.com\/[^\s]+$/.test(s.facebook)) fail(f, 'facebook must be a https://www.facebook.com/... link or null');
   if (!Array.isArray(s.hours)) fail(f, 'hours must be a list ([] until the shop gives its hours)');
@@ -75,13 +84,18 @@ export function validateMenu(m) {
     if (ids.has(c.id)) fail(f, `category id "${c.id}" is used twice`);
     ids.add(c.id);
     if (!filled(c.vi)) fail(f, `category "${c.id}" needs a Vietnamese name ("vi")`);
+    if (c.label !== undefined && !optStr(c.label)) fail(f, `category "${c.id}": label must be a text or null`);
     if (!Array.isArray(c.items)) fail(f, `category "${c.id}" needs "items" (a list)`);
     for (const it of c.items) {
       if (!filled(it.vi)) fail(f, `a dish in "${c.id}" needs a Vietnamese name ("vi")`);
       if (it.en !== undefined && !optStr(it.en)) fail(f, `dish "${it.vi}": en must be a text or null`);
       if (it.price !== undefined && it.price !== null && !(Number.isInteger(it.price) && it.price > 0 && it.price % 500 === 0))
         fail(f, `dish "${it.vi}": price must be a whole number of đồng (for example 30000) or null`);
-      if (it.art !== undefined && !ART.includes(it.art)) fail(f, `dish "${it.vi}": art must be one of ${ART.join(', ')}`);
+      if (it.photo !== undefined && it.photo !== null && !PHOTOS.includes(it.photo)) fail(f, `dish "${it.vi}": photo must be one of ${PHOTOS.join(', ')}`);
+      if (it.badge !== undefined && !optPair(it.badge)) fail(f, `dish "${it.vi}": badge must be { "vi": ..., "en": ... } or null`);
+      if (it.ingredients !== undefined && !(Array.isArray(it.ingredients) && it.ingredients.every((g) => g && filled(g.vi) && optStr(g.en ?? null) && (g.main === undefined || typeof g.main === 'boolean'))))
+        fail(f, `dish "${it.vi}": ingredients must be a list of { "vi": ..., "en": ..., "main": true/false }`);
+      for (const k of Object.keys(it)) if (!['vi', 'en', 'desc', 'price', 'unit', 'photo', 'badge', 'ingredients', 'featured'].includes(k)) fail(f, `dish "${it.vi}": unknown field "${k}"`);
       if (it.desc !== undefined && !optPair(it.desc)) fail(f, `dish "${it.vi}": desc must be { "vi": ..., "en": ... } or null`);
       if (it.unit !== undefined && !optPair(it.unit)) fail(f, `dish "${it.vi}": unit must be { "vi": "ổ", "en": "loaf" } or null`);
       if (it.featured !== undefined && typeof it.featured !== 'boolean') fail(f, `dish "${it.vi}": featured must be true or false`);

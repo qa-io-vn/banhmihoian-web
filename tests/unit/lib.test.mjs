@@ -45,7 +45,7 @@ describe('formatPrice()', () => {
 });
 
 describe('phoneDigits(), nbsp()', () => {
-  for (const [p, out] of [['0900 000 000', '0900000000'], ['+84 900 000 000', '+84900000000'], ['0900.000.000', '0900000000'], ['02400000000', '02400000000'], [null, null], ['', null], ['[SĐT]', null], ['gọi quán', null], ['0123456', null], ['84900000000', null]]) {
+  for (const [p, out] of [['0900 000 000', '+84900000000'], ['0977 287 042', '+84977287042'], ['+84 900 000 000', '+84900000000'], ['0900.000.000', '+84900000000'], ['02400000000', '+842400000000'], [null, null], ['', null], ['[SĐT]', null], ['gọi quán', null], ['0123456', null], ['84900000000', null]]) {
     test(`${JSON.stringify(p)} -> ${out}`, () => assert.equal(phoneDigits(p), out));
   }
   test('nbsp keeps a number on one line', () => assert.equal(nbsp('0900 000 000'), '0900&nbsp;000&nbsp;000'));
@@ -55,6 +55,7 @@ describe('mapsUrl(): directions only from a real address or link', () => {
   test('no address, no link: null (no button)', () => assert.equal(mapsUrl(EMPTY_SHOP), null));
   test('a place-holder address: null', () => assert.equal(mapsUrl({ ...EMPTY_SHOP, address: '[ĐỊA CHỈ THẬT]' }), null));
   test('an address: a Maps search for it', () => assert.equal(mapsUrl({ ...EMPTY_SHOP, address: 'Số 1 Đường Thử' }), 'https://www.google.com/maps/search/?api=1&query=S%E1%BB%91%201%20%C4%90%C6%B0%E1%BB%9Dng%20Th%E1%BB%AD'));
+  test('an address pair: the search uses the Vietnamese one', () => assert.equal(mapsUrl({ ...EMPTY_SHOP, address: { vi: 'Số 1', en: 'No. 1' } }), 'https://www.google.com/maps/search/?api=1&query=S%E1%BB%91%201'));
   test("the shop's own link wins", () => assert.equal(mapsUrl({ ...EMPTY_SHOP, address: 'x', mapsLink: 'https://maps.app.goo.gl/a' }), 'https://maps.app.goo.gl/a'));
 });
 
@@ -76,6 +77,11 @@ describe('known(): decision table of the blocks', () => {
       [{ holidays: { vi: 'Tết', en: null } }, ['holidays']],
       [{ ordering: { vi: 'Tại quầy', en: 'At the counter' } }, ['ordering']],
       [{ story: { vi: 'Chuyện', en: null } }, ['story']],
+      [{ address: { vi: 'Số 1', en: 'No. 1' } }, ['address', 'maps']],
+      [{ address: { vi: null, en: null } }, []],
+      [{ services: ['takeaway'] }, ['services']],
+      [{ services: [] }, []],
+      [{ payment: { vi: 'Quét mã QR', en: null } }, ['payment']],
     ];
     for (const [change, on] of cases) {
       const k = known({ ...EMPTY_SHOP, ...change }, EMPTY_MENU);

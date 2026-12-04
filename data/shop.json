@@ -1,13 +1,19 @@
 {
-  "address": null,
-  "mapsLink": null,
-  "phone": null,
+  "address": { "vi": "189A Marina, Khu đô thị Ecopark, Phụng Công, Hưng Yên", "en": "189A Marina, Ecopark, Phung Cong, Hung Yen" },
+  "addressParts": { "streetAddress": "189A Marina, Khu đô thị Ecopark", "addressLocality": "Phụng Công", "addressRegion": "Hưng Yên" },
+  "mapsLink": "https://maps.app.goo.gl/v6Z9WyjMhbYTJ1m97",
+  "mapsName": "Hoi An Bread | Bánh Mỳ Hội An",
+  "phone": "0977 287 042",
   "zalo": null,
   "facebook": null,
   "parking": { "vi": null, "en": null },
   "legalName": null,
-  "hours": [],
+  "hours": [
+    { "days": [1, 2, 3, 4, 5, 6, 0], "vi": "Thứ Hai – Chủ Nhật", "en": "Monday – Sunday", "open": "06:30", "close": "16:00" }
+  ],
   "holidays": { "vi": null, "en": null },
-  "ordering": { "vi": null, "en": null },
+  "services": ["dine-in", "takeaway", "delivery"],
+  "ordering": { "vi": "Gọi điện để đặt giao hàng.", "en": "Call us for delivery." },
+  "payment": { "vi": "Thanh toán tại quầy bằng mã QR ngân hàng.", "en": "Pay at the counter by scanning the bank QR." },
   "story": { "vi": null, "en": null }
 }

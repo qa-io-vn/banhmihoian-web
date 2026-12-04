@@ -4,7 +4,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { test, expect, PAGES, FILLED, isPhone } from './fixtures.js';
+import sharp from 'sharp';
+import { test, expect, PAGES, FILLED, SITE_URL, isPhone } from './fixtures.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const htmlFiles = async (dir) => (await readdir(dir, { recursive: true })).map(String).filter((f) => f.endsWith('.html'));
@@ -25,6 +26,7 @@ test.describe('static checks on dist/ and dist-filled/', () => {
         expect(d['script-src'], f).toEqual(["'self'"]);
         expect(d['style-src'], f).toEqual(["'self'"]);
         expect(d['img-src'], f).toEqual(["'self'"]);
+        expect(d['font-src'], f).toEqual(["'self'"]);
         expect(d['connect-src'], f).toEqual(["'none'"]);
         expect(d['form-action'], f).toEqual(["'none'"]);
         expect(d['object-src'], f).toEqual(["'none'"]);
@@ -43,19 +45,41 @@ test.describe('static checks on dist/ and dist-filled/', () => {
         expect(html, f).not.toMatch(/<(iframe|object|embed|form)\b/i);
         // only these outside names appear: the shop's own links (filled build only) and the vocabularies of the markup
         const hosts = new Set([...html.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((x) => x[1].toLowerCase()));
-        const allowed = ['qa-io-vn.github.io', 'schema.org', 'www.w3.org', ...(out === 'dist-filled' ? ['maps.app.goo.gl', 'zalo.me', 'www.facebook.com'] : [])];
+        const allowed = [new URL(SITE_URL).hostname, 'schema.org', 'www.w3.org', 'maps.app.goo.gl', ...(out === 'dist-filled' ? ['zalo.me', 'www.facebook.com'] : [])];
         for (const h of hosts) expect(allowed, `${f}: ${h}`).toContain(h);
         for (const a of html.matchAll(/<a\b[^>]*href="https?:[^"]*"[^>]*>/g)) expect(a[0], f).toMatch(/target="_blank" rel="noopener noreferrer"/);
       }
     });
   }
 
-  test('no trackers, analytics, web fonts or CDNs in the source', async () => {
+  test('no trackers, analytics, outside fonts or CDNs in the source; the one web font is self-hosted with its licence', async () => {
     const files = execFileSync('git', ['ls-files', 'src', 'scripts', 'data'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => /\.(m?js|css|json|svg)$/.test(f));
-    expect(files.length).toBeGreaterThan(20);
+    expect(files.length).toBeGreaterThan(10);
     for (const f of files) {
       const text = await readFile(path.join(root, f), 'utf8');
-      expect(text, f).not.toMatch(/googletagmanager|google-analytics|gtag\(|fbq\(|facebook\.net|hotjar|clarity\.ms|fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com|cdnjs|@import\s+url|@font-face/i);
+      expect(text, f).not.toMatch(/googletagmanager|google-analytics|gtag\(|fbq\(|facebook\.net|hotjar|clarity\.ms|fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com|cdnjs|@import/i);
+    }
+    const css = await readFile(path.join(root, 'src', 'css', 'main.css'), 'utf8');
+    const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1]);
+    expect(faces.length).toBe(3);
+    for (const f of faces) {
+      expect(f).toMatch(/font-family: 'Playfair Display'/);
+      for (const u of f.matchAll(/url\(([^)]*)\)/g)) expect(u[1]).toMatch(/^"fonts\/playfair-display-[a-z-]+-700-normal\.woff2"$/);
+    }
+    expect(await readFile(path.join(root, 'src', 'fonts', 'OFL.txt'), 'utf8')).toMatch(/SIL Open Font License, Version 1\.1/);
+  });
+
+  test('the bank QR never enters the site or the repository: the committed board copy stops before the payment panel', async () => {
+    const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n');
+    expect(tracked.filter((f) => /qr/i.test(f) && !/no-qr/.test(f))).toEqual([]);
+    const { width, height } = await sharp(path.join(root, 'design', 'menu-board-no-qr.jpg')).metadata();
+    expect(width).toBeLessThanOrEqual(2000); // the 2560 px board's payment panel (QR) starts at x = 2020
+    expect(height).toBe(1184);
+    const built = (await readdir(path.join(root, 'dist'), { recursive: true })).map(String);
+    expect(built.filter((f) => /qr|board/i.test(f))).toEqual([]);
+    for (const f of built.filter((x) => x.endsWith('.webp'))) {
+      const m = await sharp(path.join(root, 'dist', f)).metadata();
+      expect(m.width, f).toBe(560);
     }
   });
 
@@ -74,26 +98,28 @@ test.describe('static checks on dist/ and dist-filled/', () => {
     }
   });
 
-  test('the committed shop data holds no personal data and no fact yet; the menu holds dishes and prices only', async () => {
+  test('the committed shop data holds only the confirmed public facts (Maps listing); no e-mail, no rating', async () => {
     const text = await readFile(path.join(root, 'data', 'shop.json'), 'utf8');
     expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
-    expect(text).not.toMatch(/\b0\d{9}\b/);
+    expect(text).not.toMatch(/rating|review|đánh giá/i);
     const shop = JSON.parse(text);
-    for (const k of ['address', 'mapsLink', 'phone', 'zalo', 'facebook', 'legalName']) expect(shop[k], k).toBeNull();
-    expect(shop.hours).toEqual([]);
+    for (const k of ['zalo', 'facebook', 'legalName']) expect(shop[k], k).toBeNull();
+    expect(shop.story).toEqual({ vi: null, en: null });
+    expect(shop.phone).toBe('0977 287 042');
+    expect(shop.mapsLink).toBe('https://maps.app.goo.gl/v6Z9WyjMhbYTJ1m97');
+    expect(shop.hours).toEqual([{ days: [1, 2, 3, 4, 5, 6, 0], vi: 'Thứ Hai – Chủ Nhật', en: 'Monday – Sunday', open: '06:30', close: '16:00' }]);
     const menuText = await readFile(path.join(root, 'data', 'menu.json'), 'utf8');
     expect(menuText).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     expect(menuText).not.toMatch(/\b0\d{9}\b|https?:\/\//);
     const items = JSON.parse(menuText).categories.flatMap((c) => c.items);
-    expect(items).toHaveLength(10);
-    for (const it of items) expect(Object.keys(it).every((k) => ['vi', 'en', 'desc', 'price', 'unit', 'art', 'featured'].includes(k)), it.vi).toBe(true);
+    expect(items).toHaveLength(9);
+    for (const it of items) expect(Object.keys(it).every((k) => ['vi', 'en', 'price', 'photo', 'badge', 'ingredients', 'featured'].includes(k)), it.vi).toBe(true);
   });
 
-  test('no CNAME yet: the site is served from github.io first', async () => {
-    for (const out of ['dist', 'dist-filled', 'dist-empty', 'src/static']) {
-      const files = await readdir(path.join(root, out));
-      expect(files, out).not.toContain('CNAME');
-    }
+  test('CNAME: the site is served at its own domain, banhmihoian.ap.vn', async () => {
+    expect(await readFile(path.join(root, 'src', 'static', 'CNAME'), 'utf8')).toBe('banhmihoian.ap.vn');
+    for (const out of ['dist', 'dist-filled', 'dist-empty']) expect(await readFile(path.join(root, out, 'CNAME'), 'utf8'), out).toBe('banhmihoian.ap.vn');
+    expect(SITE_URL).toBe('https://banhmihoian.ap.vn/');
   });
 });
 

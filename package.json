@@ -2,7 +2,7 @@
   "name": "banhmihoian-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Static website for Bánh mì Hội An (GitHub Pages).",
+  "description": "Static website for Bánh Mì Hội An (HoiAn Bread), banhmihoian.ap.vn (GitHub Pages).",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -14,13 +14,17 @@
     "test:e2e": "playwright test",
     "test": "node scripts/build.mjs && node scripts/check-links.mjs && html-validate \"dist/**/*.html\" && node --test \"tests/unit/*.test.mjs\" && playwright test",
     "og": "node scripts/make-og.mjs",
-    "import-kit": "node scripts/import-kit.mjs"
+    "photos": "node scripts/crop-photos.mjs"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "packageManager": "pnpm@9.15.3",
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@fontsource/playfair-display": "^5.3.0",
     "@playwright/test": "1.65.1",
-    "html-validate": "^11.25.0"
+    "html-validate": "^11.25.0",
+    "sharp": "0.34"
   }
 }

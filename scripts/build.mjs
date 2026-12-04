@@ -25,10 +25,11 @@ const dist = path.resolve(process.env.DIST_DIR || path.join(ROOT, 'dist'));
 
 // the colours: data/theme.json is the kit's theme; light by default, dark when the device asks for it
 const vars = (o) => Object.entries(o).map(([k, v]) => `--${k.replace(/_/g, '-')}:${v}`).join(';');
-const themeCss = `/* from data/theme.json (the design kit's theme) */\n:root{${vars(d.theme.light)}}\n@media (prefers-color-scheme: dark){:root{${vars(d.theme.dark)}}}\n`;
+const themeCss = `/* from data/theme.json (colours sampled from the shop's menu board) */\n:root{${vars(d.theme.light)}}\n@media (prefers-color-scheme: dark){:root{${vars(d.theme.dark)}}}\n`;
 
 await rm(dist, { recursive: true, force: true });
-await mkdir(path.join(dist, 'assets', 'art'), { recursive: true });
+await mkdir(path.join(dist, 'assets', 'photos'), { recursive: true });
+await mkdir(path.join(dist, 'assets', 'fonts'), { recursive: true });
 await mkdir(path.join(dist, 'en'), { recursive: true });
 
 const pages = PAGE_LIST.map((p) => [p.file, layout(d, p, p.render(d))]);
@@ -36,13 +37,13 @@ pages.push(['404.html', layout(d, { key: 'notfound', lang: 'vi', file: '404.html
 const used = new Set();
 for (const [file, html] of pages) {
   await writeFile(path.join(dist, file), html);
-  for (const m of html.matchAll(/assets\/art\/([a-z0-9-]+\.svg)/g)) used.add(m[1]);
+  for (const m of html.matchAll(/assets\/photos\/([a-z0-9-]+\.webp)/g)) used.add(m[1]);
 }
 
-// assets: only the drawings a page or the stylesheet uses (the link check refuses orphans)
+// assets: only the photos a page uses and the fonts the stylesheet names (the link check refuses orphans)
 const css = await readFile(path.join(ROOT, 'src', 'css', 'main.css'), 'utf8');
-for (const m of css.matchAll(/url\("art\/([a-z0-9-]+\.svg)"\)/g)) used.add(m[1]);
-for (const f of await readdir(path.join(ROOT, 'src', 'art'))) if (used.has(f)) await cp(path.join(ROOT, 'src', 'art', f), path.join(dist, 'assets', 'art', f));
+for (const f of await readdir(path.join(ROOT, 'src', 'photos'))) if (used.has(f)) await cp(path.join(ROOT, 'src', 'photos', f), path.join(dist, 'assets', 'photos', f));
+for (const m of css.matchAll(/url\("fonts\/([a-z0-9-]+\.woff2)"\)/g)) await cp(path.join(ROOT, 'src', 'fonts', m[1]), path.join(dist, 'assets', 'fonts', m[1]));
 await writeFile(path.join(dist, 'assets', 'main.css'), themeCss + css);
 await cp(path.join(ROOT, 'src', 'js', 'site.js'), path.join(dist, 'assets', 'site.js'));
 for (const f of await readdir(path.join(ROOT, 'src', 'static'))) await cp(path.join(ROOT, 'src', 'static', f), path.join(dist, f === 'og.png' ? 'assets' : '', f));

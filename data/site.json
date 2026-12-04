@@ -1,6 +1,7 @@
 {
-  "name": "Bánh mì Hội An",
-  "url": "https://qa-io-vn.github.io/banhmihoian-web/",
-  "themeColor": "#E3A72F",
+  "name": "Bánh Mì Hội An",
+  "alternateName": "HoiAn Bread",
+  "url": "https://banhmihoian.ap.vn/",
+  "themeColor": "#A8432F",
   "ogImage": "assets/og.png"
 }

@@ -47,26 +47,31 @@ test('the open phone menu passes axe', async ({ page }, testInfo) => {
 
 test.describe('dark theme', () => {
   test.use({ colorScheme: 'dark' });
-  test('follows the device: dark ground, light ink, the hero stays on the ochre wall', async ({ page }) => {
+  test('follows the device: deep brick-brown ground, cream ink; the House Special stays brick red with a gold price', async ({ page }) => {
     for (const f of ['index.html', 'en/menu.html', 'tim-quan.html']) {
       await page.goto(f);
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), f).toBe('rgb(34, 26, 19)');
-      expect(await page.evaluate(() => getComputedStyle(document.body).color), f).toBe('rgb(251, 245, 230)');
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), f).toBe('rgb(36, 20, 15)');
+      expect(await page.evaluate(() => getComputedStyle(document.body).color), f).toBe('rgb(246, 233, 218)');
     }
     await page.goto('index.html');
-    expect(await page.locator('.hero').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(227, 167, 47)');
-    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(43, 33, 24)');
-  });
-  test('the about page swaps to the light-on-dark logo', async ({ page }) => {
-    await page.goto('ve-quan.html');
-    await expect.poll(() => page.locator('.about-art img').evaluate((i) => i.currentSrc)).toMatch(/logo-dung-nen-toi\.svg$/);
+    expect(await page.locator('.hero-star').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(126, 46, 32)');
+    expect(await page.locator('.cards .dish.feat .price').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(240, 194, 90)');
   });
 });
 
 test.describe('light theme', () => {
   test.use({ colorScheme: 'light' });
-  test('the about page shows the light logo', async ({ page }) => {
-    await page.goto('ve-quan.html');
-    await expect.poll(() => page.locator('.about-art img').evaluate((i) => i.currentSrc)).toMatch(/logo-dung\.svg$/);
+  test('the board colours: cream ground, brick-red headings and featured card, serif headings with Vietnamese marks', async ({ page }) => {
+    await page.goto('index.html');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 233, 218)');
+    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(142, 52, 36)');
+    expect(await page.locator('.cards .dish.feat').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(126, 46, 32)');
+    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Playfair Display"?/);
+    // the self-hosted Playfair Display (Vietnamese subset included) is really used for "Ộ", "Ố", "Ặ", "ồ"
+    await page.evaluate(() => document.fonts.ready);
+    const ok = await page.evaluate(() => ['Ộ', 'Ố', 'Ặ', 'ồ'].every((ch) => document.fonts.check('700 40px "Playfair Display"', ch)));
+    expect(ok).toBe(true);
+    const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Playfair Display' && f.status === 'loaded').length);
+    expect(loaded).toBeGreaterThanOrEqual(2); // latin + vietnamese
   });
 });

@@ -12,7 +12,7 @@ const site = JSON.parse(readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8
 export const PREFIX = new URL((process.env.SITE_URL || site.url).replace(/\/?$/, '/')).pathname;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
 };
 
 export function startServer(port = 4173, dir = path.join(ROOT, 'dist')) {

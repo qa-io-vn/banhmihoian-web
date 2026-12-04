@@ -13,7 +13,7 @@ test.describe('every page loads cleanly', () => {
       await expect(page.locator('header.site-header')).toHaveCount(1);
       await expect(page.locator('main#main')).toHaveCount(1);
       await expect(page.locator('footer.site-footer')).toHaveCount(1);
-      expect(await page.title()).toContain('Bánh mì Hội An');
+      expect(await page.title()).toContain('Bánh Mì Hội An');
       const desc = await page.locator('meta[name="description"]').getAttribute('content');
       expect(desc.length).toBeGreaterThan(50);
       expect(desc.length).toBeLessThan(170);
@@ -22,8 +22,8 @@ test.describe('every page loads cleanly', () => {
       expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(SITE_URL + p.file.replace(/(^|\/)index\.html$/, '$1'));
       await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
       await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
-      // the kit's ground colour (Vôi trắng) in the light theme
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(251, 245, 230)');
+      // the board's cream ground in the light theme
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 233, 218)');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over, 'sideways overflow').toBeLessThanOrEqual(0);
       expect(problems).toEqual([]);
@@ -60,9 +60,10 @@ test.describe('404 page', () => {
     expect(res.status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Không có trang này');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-    await expect(page.locator('main img')).toBeVisible();
-    expect(await page.locator('main img').evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(251, 245, 230)');
+    await expect(page.locator('main svg.mk')).toBeVisible();
+    await expect(page.locator('main svg.roof')).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 233, 218)');
+    expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Playfair Display/);
     expect(only404Document(problems)).toEqual([]);
     await page.locator('main').getByRole('link', { name: 'Xem thực đơn' }).click();
     await expect(page).toHaveURL(atPage('thuc-don.html'));

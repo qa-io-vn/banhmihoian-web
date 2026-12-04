@@ -5,10 +5,11 @@
       "id": "banh-mi",
       "vi": "Bánh mì",
       "en": "Sandwiches",
+      "label": "Bánh mì",
       "items": [
-        { "vi": "Bánh mì thử một", "en": "Test sandwich one", "desc": { "vi": "Nhân thử", "en": "Test filling" }, "price": 30000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi", "featured": true },
-        { "vi": "Bánh mì thử hai", "en": "Test sandwich two", "desc": { "vi": null, "en": null }, "price": 25000, "art": "banh-mi-trung", "featured": true },
-        { "vi": "Bánh mì thử ba", "en": "Test sandwich three", "price": null, "art": "banh-mi-chay" }
+        { "vi": "Bánh mì thử một", "en": "Test sandwich one", "desc": { "vi": "Nhân thử", "en": "Test filling" }, "price": 30000, "unit": { "vi": "ổ", "en": "loaf" }, "photo": "hoi-an", "featured": true, "badge": { "vi": "Thử trước", "en": "Try first" }, "ingredients": [{ "vi": "Nhân thử", "en": "Test filling", "main": true }, { "vi": "Rau thử", "en": null }] },
+        { "vi": "Bánh mì thử hai", "en": "Test sandwich two", "desc": { "vi": null, "en": null }, "price": 25000, "photo": "pate", "featured": true },
+        { "vi": "Bánh mì thử ba", "en": "Test sandwich three", "price": null }
       ]
     },
     {
@@ -16,7 +17,7 @@
       "vi": "Nước",
       "en": "Drinks",
       "items": [
-        { "vi": "Nước thử", "en": "Test drink", "price": 15000, "art": "nuoc" }
+        { "vi": "Nước thử", "en": "Test drink", "price": 15000 }
       ]
     }
   ]

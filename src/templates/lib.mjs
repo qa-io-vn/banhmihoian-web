@@ -44,15 +44,22 @@ export const formatPrice = (p) => (Number.isInteger(p) && p > 0 ? `${p.toLocaleS
 
 /** A Vietnamese phone number as the shop types it ("0912 345 678", "+84 912 345 678"). */
 export const PHONE_RE = /^(\+84|0)[0-9 .]{8,13}$/;
-/** The phone as digits for tel: links, or null while it is not given. */
-export const phoneDigits = (phone) => (filled(phone) && PHONE_RE.test(String(phone).trim()) ? String(phone).replace(/[ .]/g, '') : null);
+/** The phone in international form for tel: links ("0977 287 042" -> "+84977287042"), or null while it is not given. */
+export const phoneDigits = (phone) => (filled(phone) && PHONE_RE.test(String(phone).trim()) ? String(phone).replace(/[ .]/g, '').replace(/^0/, '+84') : null);
+
+/** The address in `lang` (a plain text, or a { vi, en } pair); '' while it is not given. */
+export const addressText = (shop, lang) => text(shop.address, lang);
 
 /** Directions: the shop's own Google Maps link, else a Maps search for the address, else null (no button at all). */
 export function mapsUrl(shop) {
   if (filled(shop.mapsLink)) return shop.mapsLink;
-  if (filled(shop.address)) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`;
+  const a = addressText(shop, 'vi');
+  if (a) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`;
   return null;
 }
+
+/** The services the shop offers, in the order the page shows them. */
+export const SERVICES = ['dine-in', 'takeaway', 'delivery'];
 
 /** The pages, in nav order, with their file in each language. */
 export const PAGES = [
@@ -80,7 +87,7 @@ export const featured = (menu) => allItems(menu).filter((i) => i.featured === tr
 /** Which facts are known; the templates show a block only when its facts are. */
 export function known(shop, menu) {
   return {
-    address: filled(shop.address),
+    address: addressText(shop, 'vi') !== '',
     maps: mapsUrl(shop) !== null,
     phone: phoneDigits(shop.phone) !== null,
     zalo: filled(shop.zalo),
@@ -91,6 +98,8 @@ export function known(shop, menu) {
     holidays: text(shop.holidays, 'vi') !== '',
     ordering: text(shop.ordering, 'vi') !== '',
     story: text(shop.story, 'vi') !== '',
+    services: Array.isArray(shop.services) && shop.services.length > 0,
+    payment: text(shop.payment, 'vi') !== '',
     menu: allItems(menu).length > 0,
     featured: featured(menu).length > 0,
   };

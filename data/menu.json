@@ -1,35 +1,80 @@
 {
-  "note": { "vi": "Giá tham khảo, có thể thay đổi.", "en": "Indicative prices; they may change." },
+  "note": null,
   "categories": [
     {
       "id": "banh-mi",
       "vi": "Bánh mì",
-      "en": "Sandwiches",
+      "en": "Bánh mì",
+      "label": "Bánh mì",
       "items": [
-        { "vi": "Bánh mì thập cẩm", "en": "Bánh mì with mixed cold cuts", "desc": { "vi": "Thịt nguội, chả", "en": "Cold cuts and pork roll" }, "price": 35000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi", "featured": true },
-        { "vi": "Bánh mì thịt nướng", "en": "Bánh mì with grilled pork", "desc": { "vi": "Thịt heo nướng", "en": "Grilled pork" }, "price": 35000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-nuong", "featured": true },
-        { "vi": "Bánh mì gà xé", "en": "Bánh mì with pulled chicken", "desc": { "vi": "Gà xé sợi", "en": "Shredded chicken" }, "price": 30000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-ga" },
-        { "vi": "Bánh mì ốp la", "en": "Bánh mì with fried egg", "desc": { "vi": "Trứng ốp la", "en": "Fried egg" }, "price": 25000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-trung", "featured": true },
-        { "vi": "Bánh mì pa-tê bơ", "en": "Bánh mì with pâté and butter", "desc": { "vi": "Pa-tê, bơ", "en": "Pâté and butter" }, "price": 20000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-pate" },
-        { "vi": "Bánh mì chay", "en": "Vegetarian bánh mì", "desc": { "vi": "Nhân chay", "en": "Meat-free filling" }, "price": 25000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-chay" }
+        {
+          "vi": "Đặc Biệt", "en": "House Special", "price": 45000, "photo": "dac-biet", "featured": true,
+          "badge": { "vi": "Nên thử", "en": "Must try" },
+          "ingredients": [
+            { "vi": "Thịt heo", "en": "Pork", "main": true },
+            { "vi": "Gà nướng", "en": "Grilled chicken", "main": true },
+            { "vi": "Chả", "en": "Pork roll", "main": true },
+            { "vi": "Pate", "en": "Pate" },
+            { "vi": "Rau thơm", "en": "Herbs" },
+            { "vi": "Nộm", "en": "Pickled slaw" },
+            { "vi": "Ớt chưng", "en": "Chili jam" },
+            { "vi": "Sốt Hội An", "en": "Hoi An sauce" }
+          ]
+        },
+        {
+          "vi": "Hội An", "en": "Hoi An Classic Bread", "price": 35000, "photo": "hoi-an",
+          "ingredients": [
+            { "vi": "Thịt heo", "en": "Pork", "main": true },
+            { "vi": "Pate", "en": "Pate" },
+            { "vi": "Rau thơm", "en": "Herbs" },
+            { "vi": "Nộm", "en": "Pickled slaw" },
+            { "vi": "Ớt chưng", "en": "Chili jam" },
+            { "vi": "Sốt Hội An", "en": "Hoi An sauce" }
+          ]
+        },
+        {
+          "vi": "Gà Nướng", "en": "Grilled Chicken Bread", "price": 35000, "photo": "ga-nuong",
+          "ingredients": [
+            { "vi": "Gà nướng", "en": "Grilled chicken", "main": true },
+            { "vi": "Pate", "en": "Pate" },
+            { "vi": "Rau thơm", "en": "Herbs" },
+            { "vi": "Nộm", "en": "Pickled slaw" },
+            { "vi": "Ớt chưng", "en": "Chili jam" },
+            { "vi": "Sốt Hội An", "en": "Hoi An sauce" }
+          ]
+        },
+        {
+          "vi": "Pate Chả", "en": "Pate & Pork Roll Bread", "price": 25000, "photo": "pate-cha",
+          "ingredients": [
+            { "vi": "Chả", "en": "Pork roll", "main": true },
+            { "vi": "Pate", "en": "Pate" },
+            { "vi": "Rau thơm", "en": "Herbs" },
+            { "vi": "Nộm", "en": "Pickled slaw" },
+            { "vi": "Ớt chưng", "en": "Chili jam" },
+            { "vi": "Sốt Hội An", "en": "Hoi An sauce" }
+          ]
+        },
+        {
+          "vi": "Pate", "en": "Pate Bread", "price": 20000, "photo": "pate",
+          "ingredients": [
+            { "vi": "Pate", "en": "Pate", "main": true },
+            { "vi": "Rau thơm", "en": "Herbs" },
+            { "vi": "Nộm", "en": "Pickled slaw" },
+            { "vi": "Ớt chưng", "en": "Chili jam" },
+            { "vi": "Sốt Hội An", "en": "Hoi An sauce" }
+          ]
+        }
       ]
     },
     {
-      "id": "them",
-      "vi": "Thêm",
-      "en": "Extras",
-      "items": [
-        { "vi": "Trứng", "en": "Egg", "price": 5000, "art": "trung" },
-        { "vi": "Pa-tê", "en": "Pâté", "price": 5000, "art": "pa-te" }
-      ]
-    },
-    {
-      "id": "nuoc",
-      "vi": "Nước",
+      "id": "do-uong",
+      "vi": "Đồ uống",
       "en": "Drinks",
       "items": [
-        { "vi": "Nước mót", "en": "Hội An herbal drink", "price": 15000, "art": "nuoc" },
-        { "vi": "Cà phê sữa đá", "en": "Iced milk coffee", "price": 20000, "art": "ca-phe" }
+        { "vi": "Nước Mót", "en": "Hoi An Herbal Drink", "price": 15000 },
+        { "vi": "Trà Quất", "en": "Kumquat Tea", "price": 15000 },
+        { "vi": "Sữa Đậu Nành", "en": "Soy Milk", "price": 15000 },
+        { "vi": "Trà Chanh", "en": "Lime Iced Tea", "price": 15000 }
       ]
     }
   ]
