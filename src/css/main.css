@@ -112,6 +112,9 @@ section.s { padding: 64px 0; }
 .page-h h1 + .sub { margin-top: 6px; }
 .page-h h1 { font-size: 44px; font-weight: 900; line-height: 1.1; }
 .page-h .sub { margin-bottom: 0; }
+/* The menu note ("indicative prices"): one small line on the menu page and under the home dishes. */
+.note { color: var(--ink-muted); font-size: 14px; margin: 14px 0 0; }
+.page-h .sub.note { font-size: 14px; }
 .soon { max-width: 760px; display: flex; align-items: center; gap: 18px; background: var(--surface-sunken); border-radius: 8px; padding: 20px 24px; font-size: 18px; margin-bottom: 64px; }
 .soon img { width: 72px; flex: none; }
 

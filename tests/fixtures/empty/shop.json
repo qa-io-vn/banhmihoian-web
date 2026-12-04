@@ -1,0 +1,13 @@
+{
+  "address": null,
+  "mapsLink": null,
+  "phone": null,
+  "zalo": null,
+  "facebook": null,
+  "parking": { "vi": null, "en": null },
+  "legalName": null,
+  "hours": [],
+  "holidays": { "vi": null, "en": null },
+  "ordering": { "vi": null, "en": null },
+  "story": { "vi": null, "en": null }
+}

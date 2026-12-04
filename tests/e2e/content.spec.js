@@ -1,8 +1,11 @@
-// "No invented facts": the committed data is empty, so every block that needs a fact is hidden; the filled fixture
-// (tests/fixtures/filled, synthetic values) proves the same blocks appear once the owner fills the data files.
+// "No invented facts": the committed data gives the menu and its prices (decided by the owner) and no shop fact, so
+// the menu shows and every block that needs a shop fact is hidden. The empty fixture (tests/fixtures/empty) proves
+// that every block hides again without a menu; the filled fixture (tests/fixtures/filled, synthetic values) proves the
+// blocks appear once the owner fills the data files.
 // ISTQB: decision table per block (fact empty -> hidden, fact given -> shown), equivalence partitions of the data
-// (all empty / all filled), error guessing (place-holder tokens, sample markers, "coming soon" spam, broken links).
-import { test, expect, PAGES, FILLED, ANY_TOKEN, FORBIDDEN, shopTime } from './fixtures.js';
+// (all empty / menu only / all filled), error guessing (place-holder tokens, sample markers, "coming soon" spam,
+// unconfirmed claims, broken links).
+import { test, expect, PAGES, FILLED, EMPTY, ANY_TOKEN, FORBIDDEN, shopTime } from './fixtures.js';
 
 const NOT_FOUND = { file: 'khong-co-trang-nay.html' };
 
@@ -20,7 +23,7 @@ test.describe('nothing made up on any page (committed data)', () => {
   }
 
   test('the unconfirmed product claims of the kit stay out', async ({ page }) => {
-    const claims = [/kẹp ngay khi bạn gọi/i, /made when you order/i, /nướng lại/i, /warmed through/i, /nhân đầy/i, /full filling/i, /gia truyền/i, /ngon nhất/i, /số 1/i, /nướng củi/i, /bánh tự làm/i, /pa-tê|pâté/i, /rau thơm|fresh herbs/i, /nước sốt|sauce/i];
+    const claims = [/kẹp ngay khi bạn gọi/i, /made when you order/i, /nướng lại/i, /warmed through/i, /nhân đầy/i, /full filling/i, /gia truyền/i, /ngon nhất/i, /số 1/i, /nướng củi/i, /bánh tự làm/i, /pa-tê (nhà|tự) làm|homemade pâté/i, /rau thơm|fresh herbs/i, /nước sốt|sauce/i];
     for (const p of PAGES) {
       await page.goto(p.file);
       const html = await page.content();
@@ -35,9 +38,51 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('h1')).toHaveText('A crisp crust, wrapped in paper, the Hội An way.');
   });
 
-  test('hidden while empty: no price, phone, map, hours, featured dishes, contact or legal line', async ({ page }) => {
+  test('shop facts stay hidden: no phone, map, hours, contact, legal line or story', async ({ page }) => {
     for (const p of PAGES) {
       await page.goto(p.file);
+      await expect(page.locator('a[href^="tel:"]'), p.file).toHaveCount(0);
+      await expect(page.locator('a[href*="google."], a[href*="goo.gl"], a[href*="zalo.me"], a[href*="facebook.com"]'), p.file).toHaveCount(0);
+      await expect(page.locator('.hours, [data-hours-status], #hours-data, .legal, .story, .stampbox .order'), p.file).toHaveCount(0);
+    }
+    await page.goto('tim-quan.html');
+    await expect(page.locator('.soon p')).toHaveText('Địa chỉ và giờ mở cửa: quán sẽ đăng sớm.');
+  });
+
+  test('menu: three groups, ten dishes with prices, the note as one small line, no "posted soon" line', async ({ page }) => {
+    await page.goto('thuc-don.html');
+    await expect(page.locator('.soon')).toHaveCount(0);
+    await expect(page.locator('.page-h .note')).toHaveText('Giá tham khảo, có thể thay đổi.');
+    const box = await page.locator('.page-h .note').boundingBox();
+    expect(box.height).toBeLessThan(30); // one line
+    await expect(page.locator('.side a')).toHaveText(['Bánh mì', 'Thêm', 'Nước']);
+    await expect(page.locator('[data-item]')).toHaveCount(10);
+    await expect(page.locator('[data-item] .price')).toHaveCount(10);
+    await expect(page.locator('[data-item]').filter({ hasText: 'Bánh mì thập cẩm' }).locator('.price')).toHaveText('35.000đ / ổ');
+    await expect(page.locator('[data-item]').filter({ hasText: 'Bánh mì pa-tê bơ' }).locator('.price')).toHaveText('20.000đ / ổ');
+    await expect(page.locator('[data-item]').filter({ hasText: 'Nước mót' }).locator('.price')).toHaveText('15.000đ');
+    await page.goto('en/menu.html');
+    await expect(page.locator('.page-h .note')).toHaveText('Indicative prices; they may change.');
+    await expect(page.locator('[data-item] b').first()).toHaveText('Bánh mì with mixed cold cuts');
+    await expect(page.locator('[data-item]').filter({ hasText: 'Iced milk coffee' }).locator('.price')).toHaveText('20.000đ');
+  });
+
+  test('home: the three featured dishes, then the note; the hero leads to the menu', async ({ page }) => {
+    await page.goto('index.html');
+    await expect(page.locator('.sig .dish b')).toHaveText(['Bánh mì thập cẩm', 'Bánh mì thịt nướng', 'Bánh mì ốp la']);
+    await expect(page.locator('.sig .price')).toHaveText(['35.000đ / ổ', '35.000đ / ổ', '25.000đ / ổ']);
+    await expect(page.locator('.sig + .note')).toHaveText('Giá tham khảo, có thể thay đổi.');
+    await expect(page.locator('.hero .cta a').first()).toHaveText('Xem thực đơn');
+    await expect(page.locator('#visit-title')).toHaveCount(0);
+    await page.goto('en/index.html');
+    await expect(page.locator('.sig + .note')).toHaveText('Indicative prices; they may change.');
+  });
+});
+
+test.describe('empty fixture: every block hides without a menu (tests/fixtures/empty)', () => {
+  test('hidden while empty: no price, phone, map, hours, featured dishes, contact or legal line', async ({ page }) => {
+    for (const p of PAGES) {
+      await page.goto(EMPTY + p.file);
       await expect(page.locator('a[href^="tel:"]'), p.file).toHaveCount(0);
       await expect(page.locator('a[href*="google."], a[href*="goo.gl"], a[href*="zalo.me"], a[href*="facebook.com"]'), p.file).toHaveCount(0);
       await expect(page.locator('.price, .hours, [data-hours-status], #hours-data, .sig, .legal, .row, .side, .story'), p.file).toHaveCount(0);
@@ -48,7 +93,7 @@ test.describe('nothing made up on any page (committed data)', () => {
   test('one calm line where a whole page would be empty: the menu and find-us pages only', async ({ page }) => {
     const soon = { 'thuc-don.html': 'Thực đơn và giá: quán sẽ đăng sớm.', 'en/menu.html': 'The menu and prices will be posted soon.', 'tim-quan.html': 'Địa chỉ và giờ mở cửa: quán sẽ đăng sớm.', 'en/find-us.html': 'The address and opening hours will be posted soon.' };
     for (const p of PAGES) {
-      await page.goto(p.file);
+      await page.goto(EMPTY + p.file);
       if (soon[p.file]) {
         await expect(page.locator('.soon')).toHaveCount(1);
         await expect(page.locator('.soon p')).toHaveText(soon[p.file]);
@@ -56,13 +101,23 @@ test.describe('nothing made up on any page (committed data)', () => {
     }
   });
 
-  test('home without facts: hero, values and stamp only; no visit section, no directions button', async ({ page }) => {
-    await page.goto('index.html');
+  test('home without facts: hero, values and stamp only; no visit section, no directions button, no note', async ({ page }) => {
+    await page.goto(`${EMPTY}index.html`);
+    await expect(page.locator('.note')).toHaveCount(0);
     await expect(page.locator('main > section')).toHaveCount(2);
     await expect(page.locator('#visit-title, #sig-title')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Chỉ đường/ })).toHaveCount(0);
     await expect(page.locator('.facts li')).toHaveCount(2);
     await expect(page.locator('.stampbox .order')).toHaveCount(0);
+  });
+
+  test('no place-holder, sample marker or filler in the empty build either', async ({ page }) => {
+    for (const p of PAGES) {
+      await page.goto(EMPTY + p.file);
+      const html = await page.content();
+      expect(html.match(ANY_TOKEN), p.file).toBeNull();
+      for (const re of FORBIDDEN) expect(html, `${p.file} ${re}`).not.toMatch(re);
+    }
   });
 });
 
@@ -79,8 +134,8 @@ test.describe('no broken links or images', () => {
     }
   });
 
-  test('every internal link answers 200 (both builds)', async ({ page, request, baseURL }) => {
-    for (const base of [baseURL, FILLED]) {
+  test('every internal link answers 200 (all three builds)', async ({ page, request, baseURL }) => {
+    for (const base of [baseURL, FILLED, EMPTY]) {
       const seen = new Set();
       for (const p of PAGES) {
         await page.goto(base + p.file);

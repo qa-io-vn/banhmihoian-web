@@ -62,6 +62,7 @@ function home(d, lang) {
     ? `<section class="s" aria-labelledby="sig-title"><div class="w">
   <h2 id="sig-title">${t.sigTitle}</h2><p class="sub">${t.sigSub}</p>
   <ul class="sig">${featured(d.menu).map((it) => `<li class="dish">${dishArt(it, lang, 112)}<div>${dishNames(it, lang)}${tx(it.desc, lang, 'p')}${priceHtml(it, lang)}</div></li>`).join('')}</ul>
+  ${tx(d.menu.note, lang, 'p', 'note')}
 </div></section>`
     : '';
 
@@ -96,7 +97,7 @@ function home(d, lang) {
 function menu(d, lang) {
   const t = S[lang];
   const note = text(d.menu.note, lang);
-  const head = `<div class="w page-h"><h1>${t.menuTitle}</h1>${d.known.menu && note ? tx(d.menu.note, lang, 'p', 'sub') : ''}</div>`;
+  const head = `<div class="w page-h"><h1>${t.menuTitle}</h1>${d.known.menu && note ? tx(d.menu.note, lang, 'p', 'sub note') : ''}</div>`;
   if (!d.known.menu) {
     return `${head}<div class="w menu-soon"><div class="soon">${art(lang, 'mon-o-banh.svg', 96, 96)}<p>${t.menuSoon}</p></div><div class="paper">${art(lang, 'con-dau.svg', 220, 220, { alt: t.stampAlt })}</div></div>`;
   }

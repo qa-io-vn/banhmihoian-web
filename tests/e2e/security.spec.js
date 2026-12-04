@@ -74,18 +74,23 @@ test.describe('static checks on dist/ and dist-filled/', () => {
     }
   });
 
-  test('the committed shop data holds no personal data and no fact yet', async () => {
+  test('the committed shop data holds no personal data and no fact yet; the menu holds dishes and prices only', async () => {
     const text = await readFile(path.join(root, 'data', 'shop.json'), 'utf8');
     expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     expect(text).not.toMatch(/\b0\d{9}\b/);
     const shop = JSON.parse(text);
     for (const k of ['address', 'mapsLink', 'phone', 'zalo', 'facebook', 'legalName']) expect(shop[k], k).toBeNull();
     expect(shop.hours).toEqual([]);
-    expect(JSON.parse(await readFile(path.join(root, 'data', 'menu.json'), 'utf8')).categories).toEqual([]);
+    const menuText = await readFile(path.join(root, 'data', 'menu.json'), 'utf8');
+    expect(menuText).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    expect(menuText).not.toMatch(/\b0\d{9}\b|https?:\/\//);
+    const items = JSON.parse(menuText).categories.flatMap((c) => c.items);
+    expect(items).toHaveLength(10);
+    for (const it of items) expect(Object.keys(it).every((k) => ['vi', 'en', 'desc', 'price', 'unit', 'art', 'featured'].includes(k)), it.vi).toBe(true);
   });
 
   test('no CNAME yet: the site is served from github.io first', async () => {
-    for (const out of ['dist', 'dist-filled', 'src/static']) {
+    for (const out of ['dist', 'dist-filled', 'dist-empty', 'src/static']) {
       const files = await readdir(path.join(root, out));
       expect(files, out).not.toContain('CNAME');
     }

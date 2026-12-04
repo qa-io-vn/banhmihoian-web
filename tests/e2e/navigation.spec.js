@@ -1,6 +1,6 @@
 // Navigation and the language toggle, at 1280 px and 390 px. ISTQB: state transitions (page -> page through the
 // header, VI <-> EN on every page, phone menu closed -> open -> closed), use cases (a visitor reads every page).
-import { test, expect, PAGES, atPage, openNav, isPhone } from './fixtures.js';
+import { test, expect, PAGES, EMPTY, atPage, openNav, isPhone } from './fixtures.js';
 
 test.describe('header navigation', () => {
   for (const lang of ['vi', 'en']) {
@@ -32,7 +32,10 @@ test.describe('header navigation', () => {
   test('the home call to action leads to a page of the site', async ({ page }) => {
     await page.goto('index.html');
     await page.locator('.hero .cta a').first().click();
-    await expect(page).toHaveURL(atPage('ve-quan.html')); // the menu is not given yet: the hero points to the about page
+    await expect(page).toHaveURL(atPage('thuc-don.html')); // the menu is given: the hero points to it
+    await page.goto(`${EMPTY}index.html`);
+    await page.locator('.hero .cta a').first().click();
+    await expect(page).toHaveURL(atPage('ve-quan.html')); // without a menu the hero points to the about page
   });
 });
 

@@ -1,4 +1,36 @@
 {
-  "note": { "vi": null, "en": null },
-  "categories": []
+  "note": { "vi": "Giá tham khảo, có thể thay đổi.", "en": "Indicative prices; they may change." },
+  "categories": [
+    {
+      "id": "banh-mi",
+      "vi": "Bánh mì",
+      "en": "Sandwiches",
+      "items": [
+        { "vi": "Bánh mì thập cẩm", "en": "Bánh mì with mixed cold cuts", "desc": { "vi": "Thịt nguội, chả", "en": "Cold cuts and pork roll" }, "price": 35000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi", "featured": true },
+        { "vi": "Bánh mì thịt nướng", "en": "Bánh mì with grilled pork", "desc": { "vi": "Thịt heo nướng", "en": "Grilled pork" }, "price": 35000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-nuong", "featured": true },
+        { "vi": "Bánh mì gà xé", "en": "Bánh mì with pulled chicken", "desc": { "vi": "Gà xé sợi", "en": "Shredded chicken" }, "price": 30000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-ga" },
+        { "vi": "Bánh mì ốp la", "en": "Bánh mì with fried egg", "desc": { "vi": "Trứng ốp la", "en": "Fried egg" }, "price": 25000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-trung", "featured": true },
+        { "vi": "Bánh mì pa-tê bơ", "en": "Bánh mì with pâté and butter", "desc": { "vi": "Pa-tê, bơ", "en": "Pâté and butter" }, "price": 20000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-pate" },
+        { "vi": "Bánh mì chay", "en": "Vegetarian bánh mì", "desc": { "vi": "Nhân chay", "en": "Meat-free filling" }, "price": 25000, "unit": { "vi": "ổ", "en": "loaf" }, "art": "banh-mi-chay" }
+      ]
+    },
+    {
+      "id": "them",
+      "vi": "Thêm",
+      "en": "Extras",
+      "items": [
+        { "vi": "Trứng", "en": "Egg", "price": 5000, "art": "trung" },
+        { "vi": "Pa-tê", "en": "Pâté", "price": 5000, "art": "pa-te" }
+      ]
+    },
+    {
+      "id": "nuoc",
+      "vi": "Nước",
+      "en": "Drinks",
+      "items": [
+        { "vi": "Nước mót", "en": "Hội An herbal drink", "price": 15000, "art": "nuoc" },
+        { "vi": "Cà phê sữa đá", "en": "Iced milk coffee", "price": 20000, "art": "ca-phe" }
+      ]
+    }
+  ]
 }

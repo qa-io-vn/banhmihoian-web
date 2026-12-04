@@ -6,6 +6,7 @@ const site = JSON.parse(readFileSync(new URL('./data/site.json', import.meta.url
 const BASE_PATH = new URL((process.env.SITE_URL || site.url).replace(/\/?$/, '/')).pathname;
 export const PORT = 4175;
 export const FILLED_PORT = 4176;
+export const EMPTY_PORT = 4177;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -29,6 +30,8 @@ export default defineConfig({
   // 1. the committed data: builds dist/ and serves it under the base path, as GitHub Pages does.
   // 2. a filled fixture (tests/fixtures/filled: synthetic facts, none of them real): builds dist-filled/ and serves it,
   //    so the tests prove that every block appears once the owner fills data/shop.json and data/menu.json.
+  // 3. an empty fixture (tests/fixtures/empty: no menu, no fact): builds dist-empty/ and serves it, so the tests prove
+  //    that every block hides and the "posted soon" lines appear when the owner empties the menu again.
   webServer: [
     {
       command: `node scripts/build.mjs && node scripts/serve.mjs ${PORT}`,
@@ -40,6 +43,13 @@ export default defineConfig({
       command: `node scripts/build.mjs && node scripts/serve.mjs ${FILLED_PORT} dist-filled`,
       env: { DATA_DIR: 'tests/fixtures/filled', DIST_DIR: 'dist-filled' },
       url: `http://localhost:${FILLED_PORT}${BASE_PATH}index.html`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+    {
+      command: `node scripts/build.mjs && node scripts/serve.mjs ${EMPTY_PORT} dist-empty`,
+      env: { DATA_DIR: 'tests/fixtures/empty', DIST_DIR: 'dist-empty' },
+      url: `http://localhost:${EMPTY_PORT}${BASE_PATH}index.html`,
       reuseExistingServer: false,
       timeout: 30_000,
     },

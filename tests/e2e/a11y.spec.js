@@ -1,7 +1,7 @@
 // Accessibility with axe-core (WCAG 2.2 AA + best practice, no violation of any impact) on every page, in the light
-// and the dark theme, at 1280 px and 390 px (the two projects), with the committed data and with the filled fixture.
+// and the dark theme, at 1280 px and 390 px (the two projects), with the committed data, the filled fixture and the empty fixture.
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, PAGES, FILLED, openNav, isPhone } from './fixtures.js';
+import { test, expect, PAGES, FILLED, EMPTY, openNav, isPhone } from './fixtures.js';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 async function scan(page) {
@@ -23,6 +23,13 @@ for (const scheme of ['light', 'dark']) {
     for (const p of PAGES.filter((x) => x.lang === 'vi' || x.key === 'home')) {
       test(`filled fixture: ${p.file}`, async ({ page }) => {
         await page.goto(FILLED + p.file);
+        const { violations, report } = await scan(page);
+        expect(violations, report).toEqual([]);
+      });
+    }
+    for (const f of ['index.html', 'thuc-don.html']) {
+      test(`empty fixture: ${f}`, async ({ page }) => {
+        await page.goto(EMPTY + f);
         const { violations, report } = await scan(page);
         expect(violations, report).toEqual([]);
       });

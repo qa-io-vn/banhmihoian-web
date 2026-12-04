@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
-import { FILLED_PORT } from '../../playwright.config.js';
+import { FILLED_PORT, EMPTY_PORT } from '../../playwright.config.js';
 
 const site = JSON.parse(readFileSync(new URL('../../data/site.json', import.meta.url), 'utf8'));
 export const SITE_URL = (process.env.SITE_URL || site.url).replace(/\/?$/, '/');
 export const BASE_PATH = new URL(SITE_URL).pathname;
 /** The build of tests/fixtures/filled (synthetic facts), served beside the real one. */
 export const FILLED = `http://localhost:${FILLED_PORT}${BASE_PATH}`;
+/** The build of tests/fixtures/empty (no menu, no fact), served beside the real one. */
+export const EMPTY = `http://localhost:${EMPTY_PORT}${BASE_PATH}`;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A URL that ends at this page of the site, wherever the site is served from. */
 export const atPage = (file) => new RegExp(`${escapeRe(BASE_PATH + file)}$`);

@@ -15,7 +15,7 @@ Bốn trang, mỗi trang có bản tiếng Việt và tiếng Anh, cộng trang 
 
 ## Không bịa thông tin
 
-Quán chưa đưa thực đơn, giá, địa chỉ, giờ mở cửa, số điện thoại, Zalo, Facebook, tên hộ kinh doanh hay câu chuyện. Vì vậy mọi ô đó trong `data/` đang **để trống** (`null`, `""` hoặc `[]`), và trang web **ẩn hẳn** phần cần thông tin đó: không có “[ĐỊA CHỈ THẬT]”, không có giá mẫu, không có món “mẫu”. Chỉ trang Thực đơn và trang Tìm quán có một dòng “quán sẽ đăng sớm” để trang không trống trơn.
+Thực đơn và giá trong `data/menu.json` do chủ quán chọn (10 món, kèm dòng “Giá tham khảo, có thể thay đổi.” hiện dưới tiêu đề trang Thực đơn và dưới các món ở trang chủ). Quán chưa đưa địa chỉ, giờ mở cửa, số điện thoại, Zalo, Facebook, tên hộ kinh doanh hay câu chuyện. Vì vậy mọi ô đó trong `data/` đang **để trống** (`null`, `""` hoặc `[]`), và trang web **ẩn hẳn** phần cần thông tin đó: không có “[ĐỊA CHỈ THẬT]”, không có giá mẫu, không có món “mẫu”. Chỉ trang Tìm quán (và trang Thực đơn nếu thực đơn bị xóa trống) có một dòng “quán sẽ đăng sớm” để trang không trống trơn.
 
 Khi chủ quán điền vào `data/shop.json` và `data/menu.json`, phần tương ứng **tự hiện ra** ở lần dựng sau. Chữ trong ngoặc vuông kiểu `[SĐT]` được coi như còn trống, nên lỡ chép từ bộ thiết kế sang cũng không lọt lên trang.
 
@@ -86,6 +86,7 @@ Chỉ sửa ba tệp trong `data/`. Sửa xong chạy `pnpm build` (xem phần L
 - Mỗi món: `vi` (bắt buộc), `en`, `desc` (mô tả, không bắt buộc), `price` (số đồng, **viết đủ**: `30000`, không viết `30k`; để `null` thì món hiện không có giá), `unit` (đơn vị sau giá, không bắt buộc).
 - `featured: true`: món hiện ở mục **Món ở quán** trên trang chủ (tối đa 3 món).
 - `art`: hình vẽ của món, một trong: `banh-mi`, `banh-mi-nuong`, `banh-mi-ga`, `banh-mi-trung`, `banh-mi-chay`, `banh-mi-pate`, `o-banh`, `nuoc`, `ca-phe`, `rau`, `ot`, `pa-te`, `trung`. Bỏ trống thì dùng `banh-mi`.
+- `note`: một dòng nhỏ dưới tiêu đề trang Thực đơn và dưới các món ở trang chủ; để `null` thì ẩn.
 - Khi `categories` còn rỗng, trang Thực đơn chỉ có một dòng “Thực đơn và giá: quán sẽ đăng sớm.” và nút đầu trang chủ dẫn tới trang Về quán.
 
 ### `data/site.json`: địa chỉ website
@@ -120,7 +121,7 @@ npx -y pnpm@9.15.3 install && npx -y pnpm@9.15.3 preview
 | Liên kết | `pnpm check:links` | Mọi liên kết, ảnh, `#id`, `url()` trong CSS, canonical, hreflang, sitemap, Open Graph đều trỏ tới tệp có thật; không có liên kết bắt đầu bằng `/`; không tệp thừa; mọi ảnh có `alt`, `width`, `height` |
 | HTML | `pnpm check:html` | `html-validate` trên mọi trang |
 | Unit | `pnpm test:unit` | Logic “đã điền hay chưa” (`filled()`), cặp vi/en, giá, số điện thoại, bảng quyết định từng khối, đường dẫn gốc, bản dựng khi trống / khi có mã ngoặc vuông / khi điền đủ, thoát ký tự, các dữ liệu sai bị từ chối |
-| End to end | `pnpm test:e2e` | Mọi trang ở 390 px và 1280 px: tải sạch, điều hướng, nút VI/EN hai chiều, menu điện thoại, bàn phím, không mã ngoặc vuông, không “mẫu”, không câu chưa xác nhận, mọi ảnh và liên kết nội bộ chạy, axe (WCAG 2.2 AA) ở theme sáng và tối, CSP, không gọi ra ngoài, không cookie. Một máy chủ thứ hai dựng `tests/fixtures/filled/` (dữ liệu thử, không thật) để chứng minh các khối hiện ra khi đã điền |
+| End to end | `pnpm test:e2e` | Mọi trang ở 390 px và 1280 px: tải sạch, điều hướng, nút VI/EN hai chiều, menu điện thoại, bàn phím, không mã ngoặc vuông, không “mẫu”, không câu chưa xác nhận, mọi ảnh và liên kết nội bộ chạy, axe (WCAG 2.2 AA) ở theme sáng và tối, CSP, không gọi ra ngoài, không cookie. Máy chủ thứ hai dựng `tests/fixtures/filled/` (dữ liệu thử, không thật) để chứng minh các khối hiện ra khi đã điền; máy chủ thứ ba dựng `tests/fixtures/empty/` (không thực đơn, không thông tin) để chứng minh mọi khối ẩn đi khi trống |
 
 Cài trình duyệt cho Playwright một lần: `pnpm exec playwright install chromium`. Ảnh chụp để xem bằng mắt: `node scripts/screenshots.mjs <thư mục> [dist]`.
 

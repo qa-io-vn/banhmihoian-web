@@ -1,5 +1,5 @@
 // The build as a whole, driven through DATA_DIR / DIST_DIR / SITE_URL. ISTQB: equivalence partitions of the data
-// (committed empty data, the filled fixture, place-holder tokens), decision table of the data checks (each wrong value
+// (committed data: the menu given, shop facts empty; the empty fixture; the filled fixture; place-holder tokens), decision table of the data checks (each wrong value
 // refused with a clear message), boundary values (hours 00:00 / 23:59, phone forms), and the base-path setting.
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const readJson = (f) => JSON.parse(readFileSync(path.join(root, f), 'utf8'));
 const SHOP = readJson('data/shop.json');
 const MENU = readJson('data/menu.json');
+const EMENU = readJson('tests/fixtures/empty/menu.json');
 const FSHOP = readJson('tests/fixtures/filled/shop.json');
 const FMENU = readJson('tests/fixtures/filled/menu.json');
 const tmp = mkdtempSync(path.join(tmpdir(), 'bmha-build-'));
@@ -38,10 +39,57 @@ const links = (dist) => execFileSync(process.execPath, ['scripts/check-links.mjs
 const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJ4w7QgxJHDonkiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
 const ANY_TOKEN = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/u;
 
-describe('the committed data (every fact still empty)', () => {
+describe('the committed data (menu and prices given, every shop fact still empty)', () => {
   let r;
   before(() => {
     r = build(SHOP, MENU);
+  });
+  test('builds 9 pages and passes the link check', () => {
+    assert.equal(r.ok, true, r.out);
+    assert.match(r.out, /Built 9 pages/);
+    assert.match(links(r.dist), /Link check OK/);
+  });
+  test('the menu page lists every dish with its price, the note as one small line, no "posted soon" line', () => {
+    const vi = page(r.dist, 'thuc-don.html');
+    assert.equal((vi.match(/data-item/g) || []).length, 10);
+    assert.match(vi, /<p class="sub note">Giá tham khảo, có thể thay đổi\.<\/p>/);
+    assert.match(vi, /Bánh mì thập cẩm<\/b>/);
+    assert.match(vi, /35\.000đ <small>\/ ổ<\/small>/);
+    assert.match(vi, /Nước mót<\/b>/);
+    assert.doesNotMatch(vi, /class="soon"/);
+    const en = page(r.dist, 'en/menu.html');
+    assert.match(en, /<p class="sub note">Indicative prices; they may change\.<\/p>/);
+    assert.match(en, /20\.000đ <small>\/ loaf<\/small>/);
+  });
+  test('home: the three featured dishes, then the note', () => {
+    const home = page(r.dist, 'index.html');
+    const sig = /<ul class="sig">(.*?)<\/ul>\s*<p class="note">Giá tham khảo, có thể thay đổi\.<\/p>/s.exec(home);
+    assert.ok(sig, 'the note follows the dishes');
+    assert.deepEqual([...sig[1].matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Bánh mì thập cẩm', 'Bánh mì thịt nướng', 'Bánh mì ốp la']);
+    assert.match(page(r.dist, 'en/index.html'), /<p class="note">Indicative prices; they may change\.<\/p>/);
+  });
+  test('no shop fact appears: no phone, map, hours, contact, legal line, story; no filler, no unconfirmed claim', () => {
+    for (const f of htmlFiles(r.dist)) {
+      const html = page(r.dist, f);
+      assert.doesNotMatch(html, /href="tel:|google\.com\/maps|goo\.gl|zalo\.me|facebook\.com/, `${f}: a contact link`);
+      assert.doesNotMatch(html, /class="(hours|legal|status|story)"|id="hours-data"/, `${f}: a block that needs a shop fact`);
+      assert.doesNotMatch(html, ANY_TOKEN, `${f}: a place-holder token`);
+      for (const name of OTHER_NAMES) assert.equal(html.toLowerCase().includes(name), false, `${f}: another business's name`);
+      assert.doesNotMatch(html, /\bmẫu\b|sample|đang cập nhật|coming soon|kẹp ngay|nướng lại|nhân đầy/i, `${f}: filler or claim`);
+    }
+    assert.match(page(r.dist, 'tim-quan.html'), /class="soon"/);
+  });
+  test('the structured data gains the menu link only', () => {
+    const ld = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(page(r.dist, 'index.html'))[1]);
+    assert.equal(ld.hasMenu, 'https://qa-io-vn.github.io/banhmihoian-web/thuc-don.html');
+    for (const k of ['address', 'telephone', 'openingHoursSpecification', 'hasMap', 'sameAs']) assert.equal(ld[k], undefined, k);
+  });
+});
+
+describe('the empty fixture (no menu, every fact empty)', () => {
+  let r;
+  before(() => {
+    r = build(SHOP, EMENU);
   });
   test('builds 9 pages and passes the link check', () => {
     assert.equal(r.ok, true, r.out);
@@ -128,7 +176,7 @@ describe('place-holder tokens in the data count as empty', () => {
     const menu = { note: { vi: '[MENU THẬT]', en: null }, categories: [] };
     const r = build(shop, menu);
     assert.equal(r.ok, true, r.out);
-    const empty = build(SHOP, MENU);
+    const empty = build(SHOP, EMENU);
     for (const f of htmlFiles(r.dist)) assert.equal(page(r.dist, f), page(empty.dist, f), f);
   });
   test('a dish whose price is a token shows no price', () => {
