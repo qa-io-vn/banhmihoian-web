@@ -1,10 +1,9 @@
-// The four pages (each in Vietnamese and English) and the 404, in the look of the shop's menu board: cream ground,
-// brick-red roof eave, arch-topped cards, the House Special filled in brick red, gold prices. A block whose facts are
+// The four pages (each in Vietnamese and English) and the 404. A block whose facts are
 // not in data/*.json yet is left out completely; where a whole page would otherwise be empty, one calm line says the
 // shop will post it soon.
 import { esc, href, PAGES, filled, text, tx, formatPrice, phoneDigits, featured, nbsp, addressText, SERVICES } from './lib.mjs';
 import { photo, mark, directions } from './layout.mjs';
-import { ROOF } from './motifs.mjs';
+import { CAU, TRIEN } from './motifs.mjs';
 import { S, BRAND } from './strings.mjs';
 
 const other = (lang) => (lang === 'en' ? 'vi' : 'en');
@@ -51,7 +50,7 @@ function mainLine(it, lang) {
   return m.length ? `<p class="mainline">${esc(m.join(' · '))}</p>` : '';
 }
 
-/** One arch-topped card. full: with the ingredient rows (menu page); otherwise the main ingredients on a line. */
+/** One card. full: with the ingredient rows (menu page); otherwise the main ingredients on a line. */
 function dishCard(it, cat, lang, { full, level = 'h3', eager = false }) {
   const t = S[lang];
   const { main, sub } = names(it, lang);
@@ -110,8 +109,7 @@ function contactButtons(shop, lang, cls = 'btn line') {
 const ordering = (d, lang, cls = 'order') => (d.known.ordering ? tx(d.shop.ordering, lang, 'p', cls) : '');
 const mapsName = (d, lang) => (filled(d.shop.mapsName) ? `<p class="muted">${S[lang].onMaps} <span lang="vi">${esc(d.shop.mapsName)}</span></p>` : '');
 
-/** The page title band: the roof eave over a serif title. */
-const pageHead = (title, extra = '') => `<div class="page-h">${ROOF}<div class="w"><h1>${title}</h1>${extra}</div></div>`;
+const pageHead = (title, extra = '') => `<div class="page-h">${CAU}<div class="w"><h1>${title}</h1>${extra}</div></div>`;
 
 // ---------- home ----------
 function home(d, lang) {
@@ -125,8 +123,9 @@ function home(d, lang) {
     side = `<figure class="hero-star"><div class="frame big">${photo(lang, star.photo, t.photoOf(main.s), { lazy: false })}</div>${badge(star, lang)}<figcaption><span class="lbl" lang="vi">${esc(d.menu.categories.find((c) => c.items.includes(star))?.label || '')}</span> <span class="nm"${langAttr(main.l, lang)}>${esc(main.s)}</span>${formatPrice(star.price) ? ` <span class="amt">${formatPrice(star.price)}</span>` : ''}</figcaption></figure>`;
   } else side = `<div class="hero-mark">${mark(200, 'mk big')}</div>`;
   const taglines = [t.tagline, S[other(lang)].tagline];
-  const hero = `<section class="hero" aria-labelledby="hero-title">${ROOF}<div class="w hero-in">
+  const hero = `<section class="hero" aria-labelledby="hero-title">${CAU}<div class="w hero-in">
   <div class="hero-text">
+    ${TRIEN}
     <h1 id="hero-title"><span class="h-en" lang="en">${BRAND}</span><span class="dia" aria-hidden="true"></span><span class="h-vi" lang="vi">${esc(d.site.name)}</span></h1>
     <p class="tagline">${esc(taglines[0])}<span aria-hidden="true"> · </span><span class="o" lang="${other(lang)}">${esc(taglines[1])}</span></p>
     ${services(d, lang)}
@@ -229,7 +228,7 @@ function find(d, lang) {
   if (k.phone) rows.push(`<div><dt>${t.phone}</dt><dd><a href="tel:${phoneDigits(d.shop.phone)}">${nbsp(d.shop.phone)}</a>${ordering(d, lang)}</dd></div>`);
   if (k.parking) rows.push(`<div><dt>${t.parking}</dt><dd>${tx(d.shop.parking, lang)}</dd></div>`);
   const buttons = [directions(d, lang, 'btn acc', t.mapsButton), ...contactButtons(d.shop, lang)].filter(Boolean);
-  const sign = `<div class="sign" aria-hidden="true">${ROOF}<div class="sign-board"><span class="h-en">${BRAND}</span><span class="h-vi">${esc(d.site.name)}</span><span class="sign-tag">${esc(t.tagline)}</span></div></div>`;
+  const sign = `<div class="sign" aria-hidden="true">${CAU}<div class="sign-board"><span class="h-en">${BRAND}</span><span class="h-vi">${esc(d.site.name)}</span><span class="sign-tag">${esc(t.tagline)}</span></div></div>`;
   const head = pageHead(t.findTitle);
   if (!rows.length && !buttons.length) return `${head}<div class="w find find-soon"><div class="soon">${mark(72)}<p>${t.findSoon}</p></div>${sign}</div>`;
   return `${head}<div class="w find">
@@ -256,7 +255,7 @@ export const PAGE_LIST = PAGES.flatMap((p) =>
 export function notFound() {
   const vi = S.vi;
   const en = S.en;
-  return `${ROOF}<div class="w nf">
+  return `${CAU}<div class="w nf">
   ${mark(120, 'mk big')}
   <h1>${vi.notFoundTitle}</h1>
   <p>${vi.notFoundBody}</p>

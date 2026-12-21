@@ -1,6 +1,3 @@
-/* Bánh Mì Hội An, in the look of the shop's menu board: cream ground, brick-red roof eave, arch-topped cards, the
-   House Special filled in brick red, gold prices. The theme's colours come first in the built file (data/theme.json,
-   light and dark). Headings: Playfair Display (SIL OFL 1.1, src/fonts/OFL.txt), served from this site only. */
 @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/playfair-display-vietnamese-700-normal.woff2") format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
 @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/playfair-display-latin-ext-700-normal.woff2") format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/playfair-display-latin-700-normal.woff2") format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -8,7 +5,9 @@
 :root {
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --arch: 200px 200px 18px 18px;
+  --hole: 5px;
+  --step: 15px;
+  --edge: 8px;
   color-scheme: light dark;
 }
 
@@ -33,7 +32,23 @@ h1, h2 { font-family: var(--serif); font-weight: 700; color: var(--accent-strong
 .w { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
 /* the board's motifs */
-.roof { display: block; width: 100%; max-width: 1240px; margin: 0 auto; color: var(--roof); }
+.cau { display: block; width: 100%; max-width: 1240px; height: clamp(78px, 10.5vw, 126px); margin: 0 auto; color: var(--cau); }
+.stamp, .hero-star, .dish, .panel, .sign-board {
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) top / var(--step) var(--edge) round no-repeat,
+    radial-gradient(circle at 50% 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) bottom / var(--step) var(--edge) round no-repeat,
+    radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) left / var(--edge) var(--step) no-repeat round,
+    radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) right / var(--edge) var(--step) no-repeat round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--edge)) calc(100% - 2 * var(--edge)) no-repeat;
+  mask:
+    radial-gradient(circle at 50% 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) top / var(--step) var(--edge) round no-repeat,
+    radial-gradient(circle at 50% 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) bottom / var(--step) var(--edge) round no-repeat,
+    radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) left / var(--edge) var(--step) no-repeat round,
+    radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) right / var(--edge) var(--step) no-repeat round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--edge)) calc(100% - 2 * var(--edge)) no-repeat;
+}
+svg .p { fill: var(--accent-ink); }
+.trien { width: 116px; height: 116px; margin-bottom: 18px; }
 .mk { flex: none; color: var(--accent); }
 .dia { display: inline-block; width: 0.32em; height: 0.32em; background: var(--gold); transform: rotate(45deg); margin: 0 0.45em; vertical-align: 0.22em; }
 .lbl { display: block; font-family: var(--font); font-size: 13px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
@@ -65,8 +80,8 @@ h1, h2 { font-family: var(--serif); font-weight: 700; color: var(--accent-strong
 .lang a[aria-current='true'] { background: var(--accent); color: var(--accent-ink); }
 .menu-btn { display: none; }
 
-/* ---------- hero: the roof eave, the two names, the House Special ---------- */
-.hero { padding: 18px 0 56px; }
+/* ---------- hero: the two names, the House Special ---------- */
+.hero { padding: 10px 0 56px; }
 .hero-in { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; margin-top: 18px; }
 .hero-in > * { min-width: 0; }
 .hero h1 { font-size: 60px; letter-spacing: -0.01em; }
@@ -85,7 +100,7 @@ h1, h2 { font-family: var(--serif); font-weight: 700; color: var(--accent-strong
 /* the oval photo frames: brick ring (gold on the red card) */
 .frame { border-radius: 50%; overflow: hidden; border: 5px solid var(--accent); background: var(--accent); aspect-ratio: 560 / 376; }
 .frame img { width: 100%; height: 100%; object-fit: cover; }
-.hero-star { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--panel); color: var(--panel-ink); border-radius: var(--arch); padding: 34px 28px 26px; }
+.hero-star { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--panel); color: var(--panel-ink); border-radius: 0; padding: 40px 34px 32px; outline: 1.5px solid var(--panel-gold); outline-offset: -16px; }
 .hero-star .frame { width: 100%; border: 7px solid var(--gold); background: var(--gold); }
 .hero-star .badge { margin-top: -18px; position: relative; }
 .hero-star figcaption { margin-top: 10px; font-size: 26px; font-weight: 800; }
@@ -104,11 +119,10 @@ section.s { padding: 48px 0; }
 .more { text-align: center; margin-top: 22px; font-weight: 800; }
 .more a { color: var(--accent-strong); text-underline-offset: 4px; display: inline-flex; min-height: 44px; align-items: center; }
 
-/* the arch-topped cards */
 .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: stretch; }
-.dish { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--surface-raised); border: 1.5px solid var(--line-strong); border-radius: var(--arch); padding: 22px 14px 20px; }
+.dish { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--surface-raised); outline: 1.5px solid var(--line-strong); outline-offset: -14px; padding: 28px 22px 26px; }
 .dish .frame { width: 100%; margin-bottom: 14px; }
-.dish .badge { margin: -6px 0 10px; font-size: 12px; padding: 3px 12px; }
+.dish .badge { margin: -6px 0 10px; font-size: 11px; letter-spacing: 0.04em; padding: 3px 10px; white-space: nowrap; }
 .dish .dn { font-family: var(--font); font-size: 24px; font-weight: 800; line-height: 1.15; color: var(--ink); }
 .dish .lbl { margin-bottom: 4px; }
 .dish .alt { color: var(--accent); font-weight: 700; font-size: 15px; margin-top: 4px; }
@@ -121,7 +135,7 @@ section.s { padding: 48px 0; }
 .ing li .o { font-weight: 400; font-size: 13px; color: var(--ink-muted); text-align: right; }
 .ing li.main > span:first-child { color: var(--accent); font-weight: 800; }
 
-.dish.feat { background: var(--panel); color: var(--panel-ink); border-color: var(--panel); }
+.dish.feat { background: var(--panel); color: var(--panel-ink); outline-color: var(--panel-gold); }
 .dish.feat .frame { border-color: var(--gold); background: var(--gold); }
 .dish.feat .dn { color: var(--panel-ink); }
 .dish.feat .lbl, .dish.feat .mainline, .dish.feat .price, .dish.feat .ing li.main > span:first-child { color: var(--panel-gold); }
@@ -130,8 +144,7 @@ section.s { padding: 48px 0; }
 .dish.feat .ing li .o, .dish.feat .price small { color: var(--panel-muted); }
 
 /* the drinks: the board's brick-red side panel, dotted leaders, gold prices */
-.panel { position: relative; background: var(--panel); color: var(--panel-ink); border-radius: 22px; padding: 40px 36px 30px; overflow: hidden; }
-.panel::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 10px; background: linear-gradient(90deg, rgba(251, 239, 224, 0.45) 16px, transparent 16px) 12px 0 / 42px 10px repeat-x; }
+.panel { position: relative; background: var(--panel); color: var(--panel-ink); padding: 40px 40px 34px; overflow: hidden; outline: 1.5px solid var(--panel-gold); outline-offset: -16px; }
 .panel h2 { color: var(--panel-gold); margin-top: 6px; }
 .panel h2 .alt-t { color: var(--panel-gold); font-size: 0.62em; }
 .drinks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 48px; margin-top: 18px; }
@@ -201,8 +214,9 @@ section.s { padding: 48px 0; }
 .find .card .status { margin: 0 0 18px; }
 .find .card .chips { margin-top: 18px; }
 .sign { width: 100%; max-width: 520px; justify-self: center; }
-.sign .roof { color: var(--panel); }
-.sign-board { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--panel); color: var(--panel-ink); border-radius: 0 0 22px 22px; margin: -2px 6% 0; padding: 26px 18px 30px; font-family: var(--serif); font-weight: 700; }
+.sign .cau { color: var(--panel); height: 92px; }
+.sign .cau .wv { display: none; }
+.sign-board { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--panel); color: var(--panel-ink); margin: 0 6%; padding: 32px 24px 34px; outline: 1.5px solid var(--panel-gold); outline-offset: -16px; font-family: var(--serif); font-weight: 700; }
 .sign-board .h-en { font-size: 22px; color: var(--panel-gold); letter-spacing: 0.04em; }
 .sign-board .h-vi { font-size: 40px; line-height: 1.1; }
 .sign-board .sign-tag { font-family: var(--font); font-size: 15px; letter-spacing: 0.14em; margin-top: 8px; color: var(--panel-muted); }
@@ -212,13 +226,14 @@ section.s { padding: 48px 0; }
 .nf h1 { font-size: 44px; }
 .nf .cta { justify-content: center; }
 
-/* ---------- footer: the brick-red panel with its dotted band ---------- */
+/* ---------- footer ---------- */
 .site-footer { position: relative; background: var(--panel); color: var(--panel-ink); padding: 44px 0 32px; }
-.site-footer::before { content: ''; position: absolute; left: 0; right: 0; top: 14px; height: 10px; background: linear-gradient(90deg, rgba(251, 239, 224, 0.4) 16px, transparent 16px) 12px 0 / 42px 10px repeat-x; }
+.site-footer { -webkit-mask: radial-gradient(circle at 50% 0, #0000 6px, #000 6.5px) top / 16px 10px round no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 10px) no-repeat; mask: radial-gradient(circle at 50% 0, #0000 6px, #000 6.5px) top / 16px 10px round no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 10px) no-repeat; }
 .site-footer :focus-visible { outline-color: var(--panel-ink); }
 .foot { display: grid; grid-template-columns: auto 1fr; gap: 16px 40px; align-items: center; }
 .logo-foot { display: flex; align-items: center; gap: 10px; }
 .logo-foot .mk { color: var(--panel-ink); }
+.logo-foot .mk .p { fill: var(--panel); }
 .logo-foot .wm-sub { color: var(--panel-gold); }
 .logo-foot .wm-name { color: var(--panel-ink); }
 .foot-brand p { font-size: 15px; margin-top: 8px; color: var(--panel-muted); letter-spacing: 0.06em; }
@@ -262,12 +277,14 @@ section.s { padding: 48px 0; }
   .tagline span[aria-hidden] { display: none; }
   .chips, .cta { justify-content: center; }
   .cta .btn { flex: 1; }
-  .hero-star { padding: 26px 20px 22px; }
+  .hero-star { padding: 32px 26px 28px; }
+  .trien { width: 96px; height: 96px; margin: 0 auto 14px; }
+  .cau .wv { display: none; }
   section.s { padding: 36px 0; }
   .s h2, .cat h2, .visit h2 { font-size: 32px; }
   .cards { grid-template-columns: 1fr; gap: 14px; }
   .dish .frame { width: 78%; }
-  .panel { padding: 36px 18px 24px; }
+  .panel { padding: 36px 26px 28px; }
   .drinks { grid-template-columns: 1fr; gap: 2px; }
   .drink b { font-size: 19px; }
   .drink .price { font-size: 19px; }
@@ -284,12 +301,10 @@ section.s { padding: 48px 0; }
 }
 .menu-soon { padding-bottom: 24px; }
 svg .g { fill: var(--gold); }
-.roof .t { fill: var(--surface); opacity: 0.55; }
-.sign .roof .t, .site-footer .t { fill: var(--panel-ink); opacity: 0.4; }
 /* phones: the home's compact cards two by two, the House Special across */
 @media (max-width: 700px) {
   .cards:not(.full) { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .cards:not(.full) .dish { padding: 16px 10px 16px; border-radius: 120px 120px 16px 16px; }
+  .cards:not(.full) .dish { padding: 24px 18px 22px; outline-offset: -12px; }
   .cards:not(.full) .dish.feat { grid-column: 1 / -1; }
   .cards:not(.full) .dish .frame { width: 100%; border-width: 4px; }
   .cards:not(.full) .dish.feat .frame { width: 78%; }

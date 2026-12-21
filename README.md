@@ -1,6 +1,6 @@
 # Website Bánh Mì Hội An (HoiAn Bread)
 
-Website tĩnh của quán **Bánh Mì Hội An** · HoiAn Bread · “Hương vị phố cổ”. Giao diện làm theo **bảng thực đơn thật của quán**: nền kem, đỏ gạch, vàng nghệ, mái ngói phố Hội trên đầu trang, thẻ món bo vòm, ổ Đặc Biệt nền đỏ gạch, giá in đậm gạch chân. Tiêu đề dùng phông **Playfair Display** (giấy phép SIL OFL 1.1, `src/fonts/OFL.txt`, có đủ dấu tiếng Việt), tải từ chính trang, không qua CDN.
+Website tĩnh của quán **Bánh Mì Hội An** · HoiAn Bread · “Hương vị phố cổ”. Giao diện theo **bộ nhận diện Triện Chùa Cầu** (kho `fnb-brand-banhmihoian`, `design/identity/`): nền giấy kem, đỏ son, nâu mực, vàng đèn; dải Chùa Cầu nét mảnh trên đầu trang, logo triện ở trang chủ, thẻ món có mép tem răng cưa, ổ Đặc Biệt nền son đậm, giá in đậm gạch chân. Tiêu đề dùng phông **Playfair Display** (giấy phép SIL OFL 1.1, `src/fonts/OFL.txt`, có đủ dấu tiếng Việt), tải từ chính trang, không qua CDN.
 
 **Địa chỉ:** `https://banhmihoian.ap.vn/` (GitHub Pages, tệp `CNAME`).
 
@@ -40,7 +40,7 @@ Chỉ sửa tệp trong `data/`, rồi `pnpm build`. Tệp có chỗ sai thì l�
 
 ### `data/menu.json`
 
-Mỗi nhóm: `id`, `vi`, `en`, `label` (chữ nhỏ trên tên món, ví dụ “Bánh mì”). Mỗi món: `vi`, `en`, `price` (đồng, viết đủ `35000`), `photo` (tên ảnh trong `src/photos/`), `badge`, `featured` (ổ hiện lớn ở đầu trang chủ), `ingredients` (`{ "vi", "en", "main": true }`, `main` là nhân chính, in đậm). Nhóm có ảnh hoặc thành phần hiện thành thẻ bo vòm; nhóm không có (đồ uống) hiện thành bảng đỏ gạch có dòng chấm.
+Mỗi nhóm: `id`, `vi`, `en`, `label` (chữ nhỏ trên tên món, ví dụ “Bánh mì”). Mỗi món: `vi`, `en`, `price` (đồng, viết đủ `35000`), `photo` (tên ảnh trong `src/photos/`), `badge`, `featured` (ổ hiện lớn ở đầu trang chủ), `ingredients` (`{ "vi", "en", "main": true }`, `main` là nhân chính, in đậm). Nhóm có ảnh hoặc thành phần hiện thành thẻ tem răng cưa; nhóm không có (đồ uống) hiện thành tem lớn nền son đậm có dòng chấm.
 
 ### Ảnh món
 
@@ -97,5 +97,5 @@ Cài trình duyệt cho Playwright một lần: `pnpm exec playwright install ch
 - Theme sáng và tối theo cài đặt của máy (`prefers-color-scheme`); màu lấy từ `data/theme.json` (màu lấy mẫu từ bảng thực đơn; theme tối: nền nâu đỏ sẫm, chữ kem, điểm vàng).
 - Tiếng Việt trước; mỗi trang có bản tiếng Anh, nút VI / EN ở đầu trang, `lang` và `hreflang` đúng.
 - Dữ liệu cấu trúc schema.org `Restaurant` chỉ ghi những gì đã có trong `data/`.
-- `scripts/crop-photos.mjs` cắt ảnh món từ bảng thực đơn (không có mã QR); `scripts/make-og.mjs` vẽ favicon và ảnh chia sẻ. Mái ngói và biểu tượng mái ngói là SVG trong `src/templates/motifs.mjs`.
+- `scripts/crop-photos.mjs` cắt ảnh món từ bảng thực đơn (không có mã QR); `scripts/make-og.mjs` vẽ favicon và ảnh chia sẻ. Dải Chùa Cầu, biểu tượng Chùa Cầu và logo triện (chữ đã chuyển thành nét) là SVG trong `src/templates/motifs.mjs`.
 - `.github/workflows/pages.yml` đăng trang khi bấm tay (Actions → Deploy to GitHub Pages); `test.yml` chạy toàn bộ kiểm tra.

@@ -1,5 +1,5 @@
 import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, pageUrl, mapsUrl, phoneDigits, filled, nbsp, addressText } from './lib.mjs';
-import { roofMark } from './motifs.mjs';
+import { cauMark } from './motifs.mjs';
 import { S, BRAND } from './strings.mjs';
 
 /** The page's Content-Security-Policy: nothing is loaded from outside the site, nothing is sent anywhere. */
@@ -19,8 +19,7 @@ export const CSP = [
 export const photo = (lang, name, alt, { cls = 'ph', lazy = true, w = 560, h = 376 } = {}) =>
   `<img class="${cls}" src="${asset(lang, `photos/${name}.webp`)}" width="${w}" height="${h}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
 
-/** The roof mark, inline (follows the theme's colours). */
-export const mark = (size, cls = 'mk') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${roofMark()}</svg>`;
+export const mark = (size, cls = 'mk') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${cauMark()}</svg>`;
 
 /** schema.org data for crawlers: only what data/*.json already says, never a guess. */
 export function jsonLd(d, lang) {
@@ -67,7 +66,6 @@ function langSwitch(key, lang) {
   ).join('')}</div>`;
 }
 
-/** The wordmark: the roof mark, "HoiAn Bread" small above the serif "Bánh Mì Hội An". */
 const wordmark = (d) => `${mark(44)}<span class="wm"><span class="wm-sub" lang="en">${BRAND}</span><span class="wm-name">${esc(d.site.name)}</span></span>`;
 
 function header(d, page, lang) {

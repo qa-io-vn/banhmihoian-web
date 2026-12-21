@@ -23,7 +23,7 @@ test.describe('every page loads cleanly', () => {
       await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
       await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
       // the board's cream ground in the light theme
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 233, 218)');
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 238, 220)');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over, 'sideways overflow').toBeLessThanOrEqual(0);
       expect(problems).toEqual([]);
@@ -61,8 +61,8 @@ test.describe('404 page', () => {
     await expect(page.locator('h1')).toHaveText('Không có trang này');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     await expect(page.locator('main svg.mk')).toBeVisible();
-    await expect(page.locator('main svg.roof')).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 233, 218)');
+    await expect(page.locator('main svg.cau')).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 238, 220)');
     expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Playfair Display/);
     expect(only404Document(problems)).toEqual([]);
     await page.locator('main').getByRole('link', { name: 'Xem thực đơn' }).click();

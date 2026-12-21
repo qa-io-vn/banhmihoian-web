@@ -125,7 +125,7 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('.pay')).toHaveText('Payment: Pay at the counter by scanning the bank QR.');
   });
 
-  test('home: the House Special in the hero, the five bánh mì as arch cards, then the drinks and the payment line', async ({ page }) => {
+  test('home: the House Special in the hero, the five bánh mì as stamp cards, then the drinks and the payment line', async ({ page }) => {
     await page.goto('index.html');
     await expect(page.locator('.hero-star .badge')).toHaveText('Nên thử · Must try');
     await expect(page.locator('.hero-star figcaption')).toContainText('Đặc Biệt');
@@ -133,8 +133,8 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('.cards .dish .nm')).toHaveText(BREAD.map((b) => b[0]));
     await expect(page.locator('.cards .dish .price')).toHaveText(BREAD.map((b) => b[2]));
     await expect(page.locator('.cards .dish.feat .mainline')).toHaveText('Thịt heo · Gà nướng · Chả');
-    const radius = await page.locator('.cards .dish').nth(1).evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius));
-    expect(radius, 'arch-topped card').toBeGreaterThan(60);
+    const edge = await page.locator('.cards .dish').nth(1).evaluate((e) => getComputedStyle(e).getPropertyValue('mask-image'));
+    expect(edge, 'perforated stamp edge').toMatch(/radial-gradient/);
     await expect(page.locator('.drinks .drink')).toHaveCount(4);
     await expect(page.locator('.drinks .price')).toHaveText(Array(4).fill('15.000đ'));
     await expect(page.locator('.pay')).toHaveText('Thanh toán: Thanh toán tại quầy bằng mã QR ngân hàng.');
