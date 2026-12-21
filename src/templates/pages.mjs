@@ -115,13 +115,13 @@ const pageHead = (title, extra = '') => `<div class="page-h">${CAU}<div class="w
 function home(d, lang) {
   const t = S[lang];
   const k = d.known;
-  const star = featured(d.menu)[0];
   const cta = k.menu ? `<a class="btn acc" href="${href('menu', lang)}">${t.seeMenu}</a>` : `<a class="btn acc" href="${href('about', lang)}">${t.nav.about}</a>`;
-  let side;
-  if (star && star.photo) {
-    const { main } = names(star, lang);
-    side = `<figure class="hero-star"><div class="frame big">${photo(lang, star.photo, t.photoOf(main.s), { lazy: false })}</div>${badge(star, lang)}<figcaption><span class="lbl" lang="vi">${esc(d.menu.categories.find((c) => c.items.includes(star))?.label || '')}</span> <span class="nm"${langAttr(main.l, lang)}>${esc(main.s)}</span>${formatPrice(star.price) ? ` <span class="amt">${formatPrice(star.price)}</span>` : ''}</figcaption></figure>`;
-  } else side = `<div class="hero-mark">${mark(200, 'mk big')}</div>`;
+  const cats = d.menu.categories.filter((c) => c.items.length);
+  const sheetCat = cats.find(isCardCat);
+  const side = sheetCat
+    ? `<div class="sheet"><ul class="cards">${sheetCat.items.map((it) => dishCard(it, sheetCat, lang, { full: false, level: 'h2', eager: true })).join('')}</ul>
+  <p class="sheet-foot"><span class="sub">${t.breadSub}</span><a href="${href('menu', lang)}#${esc(sheetCat.id)}">${t.fullMenu}</a></p></div>`
+    : `<div class="hero-mark">${mark(200, 'mk big')}</div>`;
   const taglines = [t.tagline, S[other(lang)].tagline];
   const hero = `<section class="hero" aria-labelledby="hero-title">${CAU}<div class="w hero-in">
   <div class="hero-text">
@@ -135,12 +135,11 @@ function home(d, lang) {
   ${side}
 </div></section>`;
 
-  const cats = d.menu.categories.filter((c) => c.items.length);
-  const blocks = cats.map((c, i) => {
+  const blocks = cats.filter((c) => c !== sheetCat).map((c) => {
     const id = `${esc(c.id)}-title`;
     if (isCardCat(c)) {
       return `<section class="s band" aria-labelledby="${id}"><div class="w">
-  <div class="sec-h">${catTitle(c, lang, 'h2', id)}${i === 0 ? `<p class="sub">${t.breadSub}</p>` : ''}</div>
+  <div class="sec-h">${catTitle(c, lang, 'h2', id)}</div>
   <ul class="cards">${c.items.map((it) => dishCard(it, c, lang, { full: false })).join('')}</ul>
   <p class="more"><a href="${href('menu', lang)}#${esc(c.id)}">${t.fullMenu}</a></p>
 </div></section>`;
@@ -188,7 +187,7 @@ function menu(d, lang) {
       const id = `${esc(c.id)}-h`;
       if (isCardCat(c)) {
         return `<section class="cat" id="${esc(c.id)}" aria-labelledby="${id}">${catTitle(c, lang, 'h2', id)}
-<ul class="cards full">${c.items.map((it, i) => dishCard(it, c, lang, { full: true, eager: i < 2 })).join('')}</ul></section>`;
+<div class="sheet"><ul class="cards full">${c.items.map((it, i) => dishCard(it, c, lang, { full: true, eager: i < 2 })).join('')}</ul></div></section>`;
       }
       return `<section class="cat" id="${esc(c.id)}" aria-labelledby="${id}"><div class="panel">${catTitle(c, lang, 'h2', id)}
 <ul class="drinks">${c.items.map((it) => rowItem(it, lang)).join('')}</ul>${payment(d, lang, 'pay in-panel')}</div></section>`;
@@ -205,7 +204,7 @@ function about(d, lang) {
   const storyLang = lang === 'en' && !filled(d.shop.story?.en) ? ' lang="vi"' : '';
   const paras = story ? story.split(/\n\s*\n/).map((p) => `<p${storyLang}>${esc(p.trim())}</p>`).join('') : '';
   const star = featured(d.menu)[0];
-  const pic = star && star.photo ? `<div class="frame big">${photo(lang, star.photo, t.photoOf(names(star, lang).main.s), { lazy: false })}</div>` : mark(200, 'mk big');
+  const pic = star && star.photo ? `<div class="stamp art"><div class="frame big">${photo(lang, star.photo, t.photoOf(names(star, lang).main.s), { lazy: false })}</div></div>` : mark(200, 'mk big');
   const cards = [
     `<li class="card">${mark(48)}<h2>${t.v1[0]}</h2><p>${t.v1[1]}</p></li>`,
     `<li class="card">${mark(48)}<h2>${t.v2[0]}</h2><p>${t.v2[1]}</p></li>`,

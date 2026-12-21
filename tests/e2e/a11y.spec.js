@@ -54,7 +54,7 @@ test.describe('dark theme', () => {
       expect(await page.evaluate(() => getComputedStyle(document.body).color), f).toBe('rgb(247, 238, 220)');
     }
     await page.goto('index.html');
-    expect(await page.locator('.hero-star').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(126, 44, 30)');
+    expect(await page.locator('.sheet .dish.feat').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(126, 44, 30)');
     expect(await page.locator('.cards .dish.feat .price').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(242, 190, 88)');
   });
 });

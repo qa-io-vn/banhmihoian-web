@@ -73,14 +73,14 @@ describe('the committed data (the real menu board, the Maps listing facts; Zalo,
     assert.deepEqual(readdirSync(path.join(r.dist, 'assets', 'photos')).sort(), ['dac-biet.webp', 'ga-nuong.webp', 'hoi-an.webp', 'pate-cha.webp', 'pate.webp']);
     assert.match(page(r.dist, 'en/menu.html'), /alt="Photo of the House Special bánh mì"/);
   });
-  test('home: brand line, tagline, the House Special in the hero, the five cards, the drinks, then the visit block', () => {
+  test('home: brand line, tagline, the stamp sheet of five in the hero, the drinks, then the visit block', () => {
     const home = page(r.dist, 'index.html');
     assert.match(home, /<h1 id="hero-title"><span class="h-en" lang="en">HoiAn Bread<\/span><span class="dia" aria-hidden="true"><\/span><span class="h-vi" lang="vi">Bánh Mì Hội An<\/span><\/h1>/);
     assert.match(home, /<p class="tagline">Hương vị phố cổ<span aria-hidden="true"> · <\/span><span class="o" lang="en">The taste of the old town<\/span><\/p>/);
-    assert.match(home, /<figure class="hero-star">/);
+    assert.match(home, /<div class="sheet">/);
     assert.equal((home.match(/<li class="dish/g) || []).length, 5);
     assert.equal((home.match(/<li class="drink"/g) || []).length, 4);
-    assert.ok(home.indexOf('hero-title') < home.indexOf('banh-mi-title') && home.indexOf('banh-mi-title') < home.indexOf('do-uong-title') && home.indexOf('do-uong-title') < home.indexOf('visit-title'));
+    assert.ok(home.indexOf('hero-title') < home.indexOf('class="sheet"') && home.indexOf('class="sheet"') < home.indexOf('do-uong-title') && home.indexOf('do-uong-title') < home.indexOf('visit-title'));
   });
   test('the shop facts appear: address, map link, hours, phone, services, delivery by phone; still no Zalo, Facebook, business name, story', () => {
     const home = page(r.dist, 'index.html');

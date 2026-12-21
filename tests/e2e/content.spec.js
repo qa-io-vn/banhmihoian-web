@@ -125,11 +125,11 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('.pay')).toHaveText('Payment: Pay at the counter by scanning the bank QR.');
   });
 
-  test('home: the House Special in the hero, the five bánh mì as stamp cards, then the drinks and the payment line', async ({ page }) => {
+  test('home: the five bánh mì as a stamp sheet in the hero, the House Special the big one, then the drinks and the payment line', async ({ page }) => {
     await page.goto('index.html');
-    await expect(page.locator('.hero-star .badge')).toHaveText('Nên thử · Must try');
-    await expect(page.locator('.hero-star figcaption')).toContainText('Đặc Biệt');
-    await expect(page.locator('.hero-star figcaption .amt')).toHaveText('45.000đ');
+    await expect(page.locator('.sheet .dish.feat .badge')).toHaveText('Nên thử · Must try');
+    await expect(page.locator('.sheet .dish.feat .dn')).toContainText('Đặc Biệt');
+    await expect(page.locator('.sheet .dish.feat .amt')).toHaveText('45.000đ');
     await expect(page.locator('.cards .dish .nm')).toHaveText(BREAD.map((b) => b[0]));
     await expect(page.locator('.cards .dish .price')).toHaveText(BREAD.map((b) => b[2]));
     await expect(page.locator('.cards .dish.feat .mainline')).toHaveText('Thịt heo · Gà nướng · Chả');
@@ -140,7 +140,8 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('.pay')).toHaveText('Thanh toán: Thanh toán tại quầy bằng mã QR ngân hàng.');
     await expect(page.locator('.hero .cta a').first()).toHaveText('Xem thực đơn');
     const order = await page.locator('main > section').evaluateAll((els) => els.map((e) => e.getAttribute('aria-labelledby')));
-    expect(order).toEqual(['hero-title', 'banh-mi-title', 'do-uong-title', 'visit-title']);
+    expect(order).toEqual(['hero-title', 'do-uong-title', 'visit-title']);
+    await expect(page.locator('.hero .sheet .dish')).toHaveCount(5);
   });
 
   test('no indicative-price note, no sample marker, no QR image and no bank details on any page', async ({ page }) => {
@@ -180,7 +181,7 @@ test.describe('empty fixture: every block hides without a menu (tests/fixtures/e
     await page.goto(`${EMPTY}index.html`);
     await expect(page.locator('.note')).toHaveCount(0);
     await expect(page.locator('main > section')).toHaveCount(2);
-    await expect(page.locator('#visit-title, .hero-star')).toHaveCount(0);
+    await expect(page.locator('#visit-title, .sheet')).toHaveCount(0);
     await expect(page.locator('.hero-mark svg')).toHaveCount(1);
     await expect(page.getByRole('link', { name: /Chỉ đường/ })).toHaveCount(0);
     await expect(page.locator('.vals .card')).toHaveCount(2);
@@ -246,7 +247,7 @@ test.describe('filled data: every block appears (synthetic fixture)', () => {
     await expect(page.locator('.cards .dish').first()).toContainText('Bánh mì thử một');
     await expect(page.locator('.cards .price').first()).toHaveText('30.000đ / ổ');
     await expect(page.locator('.cards .dish').nth(2).locator('.price')).toHaveCount(0);
-    await expect(page.locator('.hero-star .badge')).toHaveText('Thử trước · Try first');
+    await expect(page.locator('.sheet .dish.feat .badge')).toHaveText('Thử trước · Try first');
     await expect(page.locator('.hero .chips li')).toHaveText(['Ăn tại chỗ', 'Mang đi']);
     await expect(page.locator('.pay')).toHaveText('Thanh toán: Trả tiền thử.');
     await expect(page.locator('.hero .cta a').first()).toHaveText('Xem thực đơn');
