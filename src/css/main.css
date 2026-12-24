@@ -73,7 +73,7 @@ h2 { font-size: 34px; }
 .row.feat .tem.trong, .o.feat .tem.trong { background: var(--field-ink); color: var(--field); border-color: var(--panel); }
 
 /* ---------- head: the bridge; on the inner pages the lettering beside it ---------- */
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 76px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; min-height: 76px; padding-top: 14px; padding-bottom: 14px; }
 .logo { display: flex; align-items: center; gap: 13px; min-height: 48px; text-decoration: none; }
 .logo .hieu { width: 48px; }
 .logo .chu { width: 116px; }
@@ -84,16 +84,15 @@ h2 { font-size: 34px; }
 .bars::before, .bars::after { content: ''; position: absolute; left: 0; }
 .bars::before { top: -6px; }
 .bars::after { top: 6px; }
-.nav-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 14px; padding-bottom: 20px; }
+.nav-panel { flex-basis: 100%; display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
 .js .nav-panel:not(.open) { display: none; }
 .nav-panel ul { font-weight: 800; font-size: 18px; }
 .nav-panel ul a { display: flex; align-items: center; min-height: 50px; text-decoration: none; border-bottom: 1.5px solid var(--field-line); }
 .nav-panel ul a[aria-current='page'] { border-bottom: 3px solid var(--field-ink); }
 .r { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-.lang { display: flex; border: 2px solid var(--field-ink); border-radius: 999px; }
+.lang { display: flex; border: 2px solid var(--field-ink); border-radius: 999px; overflow: hidden; }
 .lang a { display: inline-flex; align-items: center; justify-content: center; min-width: 50px; min-height: 48px; font-weight: 800; font-size: 15px; text-decoration: none; }
-.lang a:first-child { border-radius: 999px 0 0 999px; }
-.lang a:last-child { border-radius: 0 999px 999px 0; }
+.lang a:focus-visible { outline-offset: -6px; }
 .lang a[aria-current='true'] { background: var(--field-ink); color: var(--field); }
 
 /* ---------- home ----------
@@ -213,11 +212,14 @@ main > .s:last-child { padding-bottom: 66px; }
   [lang='en'] .row h3 { font-size: 22px; padding-right: 92px; }
 }
 /* narrow phones: price and seal still stand side by side */
+@media (max-width: 389px) {
+  .o.feat .price { font-size: 27px; }
+}
 @media (max-width: 379px) {
   .o.feat { grid-template-columns: 116px minmax(0, 1fr); gap: 16px; }
   .o.feat h3 { font-size: 31px; }
   .o.feat .line { font-size: 14px; }
-  .o.feat .price { font-size: 25px; }
+  .o.feat .price { font-size: 24px; }
   .sheet h2 { font-size: 31px; }
   .hang .price { font-size: 12px; }
 }
@@ -243,9 +245,6 @@ main > .s:last-child { padding-bottom: 66px; }
   .drinks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 14px; }
   .ly h3 { font-size: 18px; }
   .nam-o img { max-width: 520px; }
-}
-@media (max-height: 480px) and (max-width: 1099px) {
-  .hero h1 .chu { max-width: 300px; }
 }
 
 /* ================ tablets ================ */
@@ -296,6 +295,11 @@ main > .s:last-child { padding-bottom: 66px; }
 }
 @media (min-width: 900px) and (max-width: 1099px) {
   .ly h3 { font-size: 24px; }
+}
+
+/* a phone held sideways: a smaller name, so that the two buttons are in the first screen */
+@media (max-height: 480px) and (max-width: 1099px) {
+  .hero h1 .chu { max-width: 300px; }
 }
 
 /* ================ computers ================ */

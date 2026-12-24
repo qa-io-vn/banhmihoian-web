@@ -89,7 +89,7 @@ if (!(await readFile(path.join(dist, 'robots.txt'), 'utf8')).includes(`Sitemap: 
 
 const wellKnown = new Set(['sitemap.xml', 'robots.txt', '.nojekyll', '404.html', 'CNAME']);
 for (const f of files) {
-  if (wellKnown.has(f) || !path.extname(f) || f.endsWith('.html')) continue;
+  if (wellKnown.has(f) || !path.extname(f) || f.endsWith('.html') || /^assets\/fonts\/OFL.*\.txt$/.test(f)) continue; // the font licences travel with the fonts
   if (!referenced.has(f)) problems.push(`orphan file never referenced: ${f}`);
 }
 

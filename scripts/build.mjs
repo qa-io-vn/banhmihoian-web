@@ -43,6 +43,7 @@ for (const [file, html] of pages) {
 const css = await readFile(path.join(ROOT, 'src', 'css', 'main.css'), 'utf8');
 for (const f of used) await cp(path.join(ROOT, 'src', f), path.join(dist, 'assets', f));
 for (const m of css.matchAll(/url\("fonts\/([a-z0-9-]+\.woff2)"\)/g)) await cp(path.join(ROOT, 'src', 'fonts', m[1]), path.join(dist, 'assets', 'fonts', m[1]));
+for (const f of await readdir(path.join(ROOT, 'src', 'fonts'))) if (/^OFL.*\.txt$/.test(f)) await cp(path.join(ROOT, 'src', 'fonts', f), path.join(dist, 'assets', 'fonts', f));
 await writeFile(path.join(dist, 'assets', 'main.css'), themeCss + css);
 await cp(path.join(ROOT, 'src', 'js', 'site.js'), path.join(dist, 'assets', 'site.js'));
 for (const f of await readdir(path.join(ROOT, 'src', 'static'))) await cp(path.join(ROOT, 'src', 'static', f), path.join(dist, f === 'og.png' ? 'assets' : '', f));
