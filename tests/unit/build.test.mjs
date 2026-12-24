@@ -78,7 +78,7 @@ describe('the committed data (the real menu board, the Maps listing facts; Zalo,
   test('home: the lettering as the name, the tagline, the stamps in the hero, the drinks, then the visit block', () => {
     const home = page(r.dist, 'index.html');
     assert.match(home, /<h1 id="hero-title"><img class="chu" src="assets\/logo\/chu\.svg" width="508" height="200" alt=""><span class="sr-only" lang="vi">Bánh Mì Hội An<\/span><\/h1>/);
-    assert.match(home, /<p class="tagline"><span lang="en">HoiAn Bread<\/span> · Hương vị phố cổ<\/p>/);
+    assert.match(home, /<p class="tagline"><span class="nhan"><span lang="en">HoiAn Bread<\/span> · <\/span>Hương vị phố cổ<\/p>/);
     assert.equal((home.match(/<li class="o[ "]/g) || []).length, 5);
     assert.equal((home.match(/<li class="ly"/g) || []).length, 4);
     assert.match(home, /<p class="line">Tám thứ trong một ổ\.<\/p>/);

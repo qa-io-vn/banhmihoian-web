@@ -64,7 +64,7 @@ h2 { font-size: 34px; }
 .field .btn.line { color: var(--field-ink); }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 @media (hover: hover) {
-  .btn:hover, .side a:hover, .hang a:hover .amt, .big a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .btn:hover, .side a:hover, .lon:hover .amt, .big a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 }
 .amt { font-weight: 800; letter-spacing: -.025em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .amt i { font-style: normal; font-size: .72em; letter-spacing: 0; margin-left: .07em; }
@@ -74,7 +74,6 @@ h2 { font-size: 34px; }
 .tem { display: block; width: 100%; aspect-ratio: 4 / 5; }
 /* a loaf without artwork: a plain stamp with its name; the outer half of the dotted line is cut away, that leaves the holes */
 .tem.trong { display: flex; align-items: center; justify-content: center; padding: 6px; background: var(--field-ink); color: var(--field); border: 6px dotted var(--field); clip-path: inset(3px); font: 900 clamp(11px, 1em, 20px)/1.15 var(--serif); letter-spacing: 0; text-align: center; overflow-wrap: anywhere; overflow: hidden; }
-.hang .tem.trong { padding: 1px; border-width: 4px; clip-path: inset(2px); font-size: 10px; }
 .row .tem.trong { background: var(--field); color: var(--field-ink); border-color: var(--surface); }
 .row.feat .tem.trong, .o.feat .tem.trong { background: var(--field-ink); color: var(--field); border-color: var(--panel); }
 
@@ -103,9 +102,10 @@ h2 { font-size: 34px; }
 .lang a[aria-current='true'] { background: var(--field-ink); color: var(--field); }
 
 /* ---------- home ----------
-   Phone first: the name (lettering of the logo), under it at once all five stamps with their prices, what the stamps mean,
-   the two buttons. Then the House Special. Two blocks (.hero-text, .sheet) for wide screens; on a phone their parts stand
-   in one column in the order below. */
+   A phone shows one thing at a time: the name (lettering of the logo), the House Special as one large stamp, one button,
+   the way there as a quiet link, open or closed; then the other loaves two by two. The words about the stamps, the dark
+   panel and the shop's second name come from the tablet width on, where there is room. Two blocks (.hero-text, .sheet)
+   for wide screens; on a phone their parts stand in one column in the order below. */
 .hero { padding: 4px 0 40px; }
 .hero-in { display: flex; flex-direction: column; }
 .hero-text, .sheet { display: contents; }
@@ -113,22 +113,17 @@ h2 { font-size: 34px; }
 .hero h1 .chu { width: 100%; max-width: 440px; }
 .tagline, .pay { text-wrap: balance; }
 .tagline { order: 2; margin-top: 16px; font-weight: 600; font-size: 16px; line-height: 1.4; }
+.lon { display: none; }
 .tagline .o { display: block; font-weight: 400; font-size: 12.5px; }
-.hang { order: 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 18px; max-width: 460px; }
-.hang a { display: block; text-decoration: none; }
-.hang .price { margin-top: 7px; text-align: center; font-size: 13px; line-height: 1; }
-.hang .price small { display: block; margin-top: 3px; font-size: 10px; }
-.sheet h2 { order: 4; margin-top: 24px; font-size: 34px; }
-.sheet .sub { order: 5; margin-top: 3px; font-weight: 600; font-size: 17px; }
-.cta { order: 6; display: flex; gap: 10px; margin-top: 20px; max-width: 440px; }
+.sheet .sub { margin-top: 3px; font-weight: 600; font-size: 17px; }
+.cta { order: 4; display: flex; gap: 10px; margin-top: 20px; max-width: 440px; }
 .cta .btn { flex: 1 1 auto; padding: 6px 16px; }
 .status { display: inline-flex; align-items: center; gap: 9px; margin-top: 14px; font-weight: 600; font-size: 15px; }
 .status[hidden] { display: none; }
-.hero .status { order: 7; }
+.hero .status { order: 5; }
 .status .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--field-ink); border: 2px solid var(--field-ink); }
 .status.is-closed .dot { background: none; }
-.tems { order: 8; margin-top: 34px; }
-.tems .o:not(.feat) { display: none; } /* on a phone they stand in .hang */
+.tems { order: 6; margin-top: 34px; }
 .o .price { margin-top: 12px; text-align: center; font-size: 22px; line-height: 1; }
 .o.feat { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 20px; align-items: center; background: var(--panel); margin: 0 calc(-1 * var(--le)); padding: 22px var(--le); }
 .o.feat h3 { font-size: 35px; }
@@ -139,7 +134,7 @@ h2 { font-size: 34px; }
 .o.feat .price { margin: 0; text-align: left; font-size: 29px; color: var(--panel-gold); }
 .nen-thu { flex: none; width: 48px; }
 .chu-dau { width: auto; padding: 5px 9px; border-radius: 5px; background: var(--field-ink); color: var(--field); font-weight: 800; font-size: 13px; line-height: 1.2; text-transform: uppercase; }
-.sheet-foot { order: 9; margin-top: 24px; }
+.sheet-foot { order: 7; margin-top: 24px; }
 .sheet-foot a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 800; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 
 /* ---------- sections on paper ---------- */
@@ -227,20 +222,8 @@ main > .s:last-child { padding-bottom: 66px; }
   .row h3 { font-size: 22px; padding-right: 86px; }
 }
 @media (max-width: 379px) {
-  .o.feat { grid-template-columns: 116px minmax(0, 1fr); gap: 16px; }
-  .o.feat h3 { font-size: 31px; }
-  .o.feat .line { font-size: 14px; }
-  .o.feat .price { font-size: 24px; }
-  .sheet h2 { font-size: 31px; }
-  .hang .price { font-size: 12px; }
 }
 @media (max-width: 339px) {
-  .o.feat { grid-template-columns: 92px minmax(0, 1fr); gap: 14px; }
-  .o.feat h3 { font-size: 28px; }
-  .o.feat .price { font-size: 23px; }
-  .nen-thu { width: 42px; }
-  .hang { gap: 5px; }
-  .hang .price { font-size: 11px; }
   .page-h h1 { font-size: 42px; }
   .row { grid-template-columns: 76px minmax(0, 1fr) auto; column-gap: 14px; }
   .row h3 { font-size: 22px; padding-right: 86px; }
@@ -251,11 +234,36 @@ main > .s:last-child { padding-bottom: 66px; }
 }
 /* large phones and phones held sideways */
 @media (min-width: 480px) and (max-width: 699px) {
-  .hang { gap: 10px; }
-  .hang .price { font-size: 15px; }
   .drinks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 14px; }
   .ly h3 { font-size: 18px; }
   .nam-o img { max-width: 520px; }
+}
+
+/* ================ every phone: the calm first screen ================ */
+@media (max-width: 699px) {
+  .hero h1 { text-align: center; }
+  .tagline { text-align: center; }
+  .tagline .nhan, .sheet .sub, .o.feat { display: none; }
+  .sheet h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still the heading of the loaves for a screen reader */
+  .lon { order: 3; display: block; align-self: center; width: min(58%, 31svh, 240px); min-width: 132px; margin-top: 22px; text-align: center; text-decoration: none; }
+  .lon .tem { width: 100%; height: auto; }
+  .lon .price { display: block; margin-top: 12px; font-size: 26px; line-height: 1; }
+  .hero .cta { flex-direction: column; align-items: center; gap: 14px; max-width: none; } /* room for the focus ring between the two */
+  .hero .cta .btn { flex: none; }
+  .hero .cta .btn.acc { width: 100%; max-width: 440px; min-height: 56px; font-size: 18px; }
+  .hero .cta .btn.line { min-height: 46px; border: 0; background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .hero .status { align-self: center; margin-top: 4px; }
+  .tems { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); justify-content: center; gap: 30px 22px; margin-top: 44px; }
+  .tems .tem { width: 100%; height: auto; }
+}
+/* small phones */
+@media (max-width: 359px), (max-width: 699px) and (max-height: 600px) {
+  .lon { width: min(45%, 21.5svh); min-width: 112px; margin-top: 16px; }
+  .hero .cta { margin-top: 16px; }
+}
+/* the same held sideways: the button comes before the stamp */
+@media (max-width: 699px) and (max-height: 480px) {
+  .lon { order: 6; }
 }
 
 /* ================ tablets ================ */
@@ -265,7 +273,6 @@ main > .s:last-child { padding-bottom: 66px; }
   .hero { padding: 14px 0 44px; }
   .hero-in { display: grid; gap: 44px; }
   .hero-text, .sheet { display: block; }
-  .hang { display: none; }
   .hero h1 .chu { max-width: 480px; }
   .tagline { font-size: 20px; margin-top: 22px; }
   .tagline .o { font-size: 15px; }
@@ -273,7 +280,6 @@ main > .s:last-child { padding-bottom: 66px; }
   .cta .btn { flex: 0 0 auto; padding: 6px 28px; }
   .sheet h2 { font-size: 48px; margin: 0; }
   .tems { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 18px; margin-top: 22px; }
-  .tems .o:not(.feat) { display: block; }
   .o.feat { grid-column: 1 / -1; margin: 0; padding: 26px; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; }
   .o.feat h3 { font-size: 52px; }
   .o.feat .line { font-size: 18px; }

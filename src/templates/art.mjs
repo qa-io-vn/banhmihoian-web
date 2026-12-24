@@ -30,8 +30,6 @@ const loaves = Object.keys(STAMPS);
 /** Every webp set: file name without its width -> { widths, ratio of the drawing }. */
 export const SETS = Object.fromEntries([
   ...loaves.map((n) => [`tem-${n}`, { w: 400, h: 500, widths: [140, 210, 280, 420, 600] }]),
-  // the small cut of a stamp (one drawing, no words) for places under 60 px, as the brand book asks
-  ...loaves.map((n) => [`tem-${n}-nho`, { w: 40, h: 50, widths: [120, 180] }]),
   // the House Special always stands on its dark row, so its bridge exists only for dark grounds
   ...loaves.flatMap((n) => NIGHT.filter((t) => t || n !== 'dac-biet').map((t) => [`cau-${n}${t}`, { w: 1000, h: 250, widths: [344, 688, 1032] }])),
   ...['', '-en'].flatMap((l) => NIGHT.map((t) => [`cau-tam-nhip${l}${t}`, { w: 1000, h: 292, widths: [800, 1600] }])),

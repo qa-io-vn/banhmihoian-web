@@ -140,10 +140,13 @@ test.describe('nothing made up on any page (committed data)', () => {
   test('home: every loaf as a stamp with its price, the House Special large with its seal, then the drinks and the visit block', async ({ page }, testInfo) => {
     await page.goto('index.html');
     const phone = isPhone(testInfo);
-    // on a phone the five stand in one row that leads to the menu; from the tablet width on they stand around the House Special
-    await expect(page.locator('.hang')).toBeVisible({ visible: phone });
-    await expect(page.locator('.hang .price')).toHaveText(BREAD.map((b) => b[2]));
-    await expect(page.locator('.tems .o:not(.feat)').first()).toBeVisible({ visible: !phone });
+    // on a phone the House Special stands alone as one large stamp and the other four follow below; the words about the
+    // stamps, the dark panel and the second name of the shop are for wider screens
+    await expect(page.locator('.lon')).toHaveCount(1);
+    await expect(page.locator('.lon')).toBeVisible({ visible: phone });
+    await expect(page.locator('.lon .price')).toHaveText(BREAD[0][2]);
+    await expect(page.locator('.tems .o:not(.feat):visible')).toHaveCount(4);
+    for (const sel of ['.tems .o.feat', '.sheet .sub', '.tagline .nhan']) await expect(page.locator(sel), sel).toBeVisible({ visible: !phone });
     await expect(page.locator('.tems h3')).toHaveText(BREAD.map((b) => b[0]));
     await expect(page.locator('.tems .price')).toHaveText(BREAD.map((b) => b[2]));
     const feat = page.locator('.tems .o.feat');
@@ -161,10 +164,10 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('.o.feat .nen-thu')).toHaveAttribute('alt', 'Try this');
   });
 
-  test('phone: a tap on a stamp opens the loaves of the menu', async ({ page }, testInfo) => {
-    test.skip(!isPhone(testInfo), 'the row of stamps is on phones only');
+  test('phone: a tap on the large stamp opens the loaves of the menu', async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo), 'the large stamp is on phones only');
     await page.goto('index.html');
-    await page.locator('.hang a').nth(2).click();
+    await page.locator('.lon').click();
     await expect(page).toHaveURL(/thuc-don\.html#banh-mi$/);
     await expect(page.locator('#banh-mi')).toBeInViewport();
   });
@@ -209,7 +212,7 @@ test.describe('empty fixture: every block hides without a menu (tests/fixtures/e
       await page.goto(EMPTY + p.file);
       await expect(page.locator('a[href^="tel:"]'), p.file).toHaveCount(0);
       await expect(page.locator('a[href*="google."], a[href*="goo.gl"], a[href*="zalo.me"], a[href*="facebook.com"]'), p.file).toHaveCount(0);
-      await expect(page.locator('.price, .info, .more, .visit, [data-hours-status], #hours-data, .sheet, .hang, .legal, [data-item], .side, .story, .pay, .tax, .chips, .cau-chu'), p.file).toHaveCount(0);
+      await expect(page.locator('.price, .info, .more, .visit, [data-hours-status], #hours-data, .sheet, .lon, .legal, [data-item], .side, .story, .pay, .tax, .chips, .cau-chu'), p.file).toHaveCount(0);
       expect(await page.locator('body').innerText(), p.file).not.toMatch(/\d{1,3}\.\d{3}đ|Ecopark|năm loại|five kinds/i);
       expect(await page.locator('meta[name="description"]').getAttribute('content'), p.file).not.toMatch(/\d|Ecopark|năm loại|five kinds/i);
     }

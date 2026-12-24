@@ -60,12 +60,12 @@ function measure() {
     const cells = [...row.children].filter(shown);
     if (row.querySelector('.cau8') && shown(row.querySelector('.cau8'))) for (const a of cells) for (const b of cells) if (a !== b && hit(box(a), box(b))) clash.push(`${name(a)} over ${name(b)}`);
   }
-  for (const sel of ['.hang .amt', '.tems .o:not(.feat) .amt', '.ly h3', '.ly .alt', '.nav-panel ul a', '.foot-links a', '.side a', '.cta .btn', '.chips li']) {
+  for (const sel of ['.tems .o:not(.feat) .amt', '.ly h3', '.ly .alt', '.nav-panel ul a', '.foot-links a', '.side a', '.cta .btn', '.chips li']) {
     const all = [...document.querySelectorAll(sel)].filter(shown);
     for (let i = 1; i < all.length; i++) if (hit(textBox(all[i - 1]), textBox(all[i]))) clash.push(`${sel}: ${name(all[i - 1])} and ${name(all[i])}`);
   }
   for (const b of document.querySelectorAll('.big')) if (textBox(b).right > box(b.parentElement).right + 1) clash.push(`${name(b)} is wider than its column`);
-  const seal = document.querySelector('img.nen-thu');
+  const seal = [...document.querySelectorAll('img.nen-thu')].find(shown);
   const feat = seal ? { beside: Math.abs((box(seal).top + box(seal).bottom) / 2 - (() => { const r = box(document.querySelector('.o.feat .amt')); return (r.top + r.bottom) / 2; })()) < 6, inside: box(seal).right <= box(document.querySelector('.o.feat')).right - 8 } : null;
 
   // header: the menu button, or every link, the language switch and the button on one row inside the window
@@ -79,17 +79,16 @@ function measure() {
   // what a finger must hit: at least 44 px high and 44 px wide (the one-word link "Menu" of the English pages was 43 px wide)
   const small = [...document.querySelectorAll('a, button')].filter((e) => shown(e) && !e.closest('.skip')).filter((e) => box(e).height < 43.5 || box(e).width < 43.5).map((e) => `${name(e)} ${Math.round(box(e).width)}x${Math.round(box(e).height)}`);
 
-  // the hero: names beside the stamps on computers, above them on smaller screens; exactly one of the two groups of stamps
+  // the hero: names beside the stamps on computers, above them on smaller screens; the House Special exactly once (.lon on phones, the dark panel on wider screens)
   const text = document.querySelector('.hero .cta');
-  const sheet = document.querySelector('.hero .o.feat');
-  const hero = text && sheet ? { stacked: box(sheet).top >= box(text).bottom - 1, row: shown(document.querySelector('.hang')), others: shown(document.querySelector('.tems .o:not(.feat)')) } : null;
+  const sheet = document.querySelector('.hero .tems');
+  const hero = text && sheet ? { stacked: box(sheet).top >= box(text).bottom - 1, large: shown(document.querySelector('.lon')), panel: shown(document.querySelector('.tems .o.feat')), others: shown(document.querySelector('.tems .o:not(.feat)')) } : null;
 
   const footer = document.querySelector('footer').getBoundingClientRect().bottom + window.scrollY;
   return {
     overflow: de.scrollWidth - W,
     cut, clash, feat, header, small, hero,
     bigLines: Math.max(1, ...[...document.querySelectorAll('.big, .amt')].filter(shown).map(lines)),
-    stampRow: new Set([...document.querySelectorAll('.hang li')].filter(shown).map((e) => Math.round(box(e).top))).size,
     containerShare: box(document.querySelector('main .w')).width / W,
     footerGap: Math.abs(footer - Math.max(window.innerHeight, de.scrollHeight)),
   };
@@ -115,9 +114,8 @@ test.describe('responsive layout', () => {
         expect(m.header.rowSpread, `${at}: the header is not one row`).toBeLessThanOrEqual(8);
         expect(m.small, `${at}: too small to tap`).toEqual([]);
         expect(m.bigLines, `${at}: hours, phone or a price wrap`).toBe(1);
-        if (m.hero) expect(m.hero, `${at}: hero`).toEqual({ stacked: w <= TABLET, row: w < 700, others: w >= 700 });
+        if (m.hero) expect(m.hero, `${at}: hero`).toEqual({ stacked: w <= TABLET, large: w < 700, panel: w >= 700, others: true });
         if (m.feat) expect(m.feat, `${at}: the seal stands right of the price, inside the panel`).toEqual({ beside: true, inside: true });
-        expect(m.stampRow, `${at}: the five stamps of a phone stand in one row`).toBe(m.hero && w < 700 ? 1 : 0);
         expect(m.footerGap, `${at}: the footer does not reach the bottom`).toBeLessThanOrEqual(1);
         // a wide monitor: the page grows with it instead of sitting small in the middle
         if (w >= 1920) expect(m.containerShare, `${at}: content too narrow for the screen`).toBeGreaterThanOrEqual(0.6);
@@ -140,8 +138,7 @@ test.describe('responsive layout', () => {
       await page.goto('index.html');
       const name = await page.locator('h1 .chu').boundingBox();
       expect(name.y + name.height).toBeLessThan(h);
-      // below 700 px the row of stamps (each leads to the menu) comes before the buttons
-      const way = await page.locator(w < 700 ? '.hang a' : '.hero .cta a').first().boundingBox();
+      const way = await page.locator('.hero .cta a').first().boundingBox();
       expect(way.y).toBeLessThan(h);
     });
   }
@@ -200,17 +197,34 @@ test.describe('responsive layout', () => {
     expect((await at('.nen-thu'))[1]).toBe(54);
   });
 
-  test('390 px keeps the places of the mock-up: name, five stamps, two buttons, the dark panel over the full width', async ({ page }) => {
+  test('390 px, the calm first screen (version A, chosen by the owner 2026-12-24): name, one large stamp, one button, the rest two by two', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('index.html');
     await page.evaluate(() => document.fonts.ready);
     const box = (sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + window.scrollY, r.width].map(Math.round); });
     expect(await box('h1 .chu')).toEqual([20, 80, 350]);
     const near = ([, y], want) => expect(Math.abs(y - want)).toBeLessThanOrEqual(3);
-    near(await box('.hang'), 274); // measured on S1-ban-sua-trang-chu-ca-trang.png
-    near(await box('.cta'), 487);
-    const panel = await box('.o.feat');
-    expect([panel[0], panel[2]]).toEqual([0, 390]);
-    near(panel, 611);
+    const lon = await box('.lon');
+    near(lon, 279);
+    expect(Math.abs(lon[0] + lon[2] / 2 - 195)).toBeLessThanOrEqual(1); // in the middle
+    expect(lon[2]).toBeGreaterThanOrEqual(190);
+    const [acc, line] = [await box('.cta .acc'), await box('.cta .line')];
+    expect(acc[2]).toBe(350);
+    expect(line[1]).toBeGreaterThan(acc[1]);
+    const tops = await page.locator('.tems .o:not(.feat)').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(tops[0]).toBe(tops[1]);
+    expect(tops[2]).toBe(tops[3]);
+    expect(tops[2]).toBeGreaterThan(tops[0]);
+  });
+
+  test('the menu button stands whole in the first screen of common phones', async ({ page }) => {
+    for (const [w, h] of [[320, 568], [375, 553], [390, 664], [393, 667], [430, 739]]) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const f of ['index.html', 'en/index.html']) {
+        await page.goto(f);
+        const b = await page.locator('.hero .cta .acc').boundingBox();
+        expect(b.y + b.height, `${f} at ${w} x ${h}`).toBeLessThanOrEqual(h);
+      }
+    }
   });
 });

@@ -20,9 +20,10 @@ const artNight = (lang, name, alt, o) => `<picture><source media="(prefers-color
 const svg = (lang, file, w, h, alt = '', cls = '') => `<img${attrs({ class: cls, src: asset(lang, file), width: w, height: h })} alt="${esc(alt)}">`;
 const glass = (lang, name) => `<picture><source media="(prefers-color-scheme: dark)" srcset="${asset(lang, `hinh/${name}-nen-toi.svg`)}"><img src="${asset(lang, `hinh/${name}.svg`)}" width="500" height="500" alt="" loading="lazy"></picture>`;
 
-/** A row of stamps on tablets and computers, five small ones on a phone. The hidden one of the two asks for the same files. */
-const ROW = sizes(137, '(min-width: 700px) calc(25vw - 34px), (min-width: 480px) 84px, calc(20vw - 14px)');
-const FEAT = sizes(204, '(min-width: 700px) 210px, 138px');
+/** The stamps around the House Special: a row on tablets and computers, two by two on a phone. The large one stands twice
+    in the page (.lon on a phone, .feat from the tablet on); both ask for the same file. */
+const ROW = sizes(137, '(min-width: 700px) calc(25vw - 34px), (min-width: 480px) 200px, calc(50vw - 31px)');
+const FEAT = sizes(204, '(min-width: 700px) 210px, min(52vw, 240px)');
 const MENU = sizes(120, '(min-width: 700px) 120px, 92px');
 
 // ---------- words of a dish ----------
@@ -59,13 +60,10 @@ function ingredients(it, lang) {
 }
 
 /** The stamp of a loaf; a loaf without artwork gets a plain stamp with its name on it. */
-function stamp(it, lang, { size, small = false, lazy = false, tag = 'span' }) {
+function stamp(it, lang, { size, lazy = false, tag = 'span' }) {
   const { main } = names(it, lang);
   if (!STAMPS[it.photo]) return `<${tag} class="tem trong"${langAttr(main.l, lang)}>${esc(main.s)}</${tag}>`;
-  const img = art(lang, `tem-${it.photo}`, S[lang].photoOf(main.s), { size, cls: 'tem', lazy });
-  if (!small) return img;
-  // under 60 px a stamp is another drawing: one thing, no words
-  return `<picture><source media="(max-width: 369px)" srcset="${srcset(lang, `tem-${it.photo}-nho`)}" sizes="calc(20vw - 14px)">${img}</picture>`;
+  return art(lang, `tem-${it.photo}`, S[lang].photoOf(main.s), { size, cls: 'tem', lazy });
 }
 
 // ---------- parts ----------
@@ -87,8 +85,8 @@ function stampCard(it, lang, best) {
   const badge = drawnSeal ? svg(lang, drawnSeal, 60, 60, seal, 'nen-thu') : seal ? `<span class="nen-thu chu-dau">${esc(seal)}</span>` : '';
   return `<li class="o feat" data-item>${stamp(it, lang, { size: FEAT })}<div class="loi"><h3${langAttr(main.l, lang)}>${esc(main.s)}</h3>${subName(sub)}${things ? `<p class="line">${things}</p>` : ''}<div class="gia-hang">${priceHtml(it, lang)}${badge}</div></div></li>`;
 }
-/** Phone only: all stamps in one row under the name, each with its price. A tap goes to the menu. */
-const stampRow = (c, lang) => `<ul class="hang">${c.items.map((it) => `<li><a href="${href('menu', lang)}#${esc(c.id)}">${stamp(it, lang, { size: ROW, small: true })}${priceHtml(it, lang)}</a></li>`).join('')}</ul>`;
+/** Phone only: the House Special as one large stamp under the name, with its price. A tap goes to the menu. */
+const bigStamp = (it, c, lang) => `<a class="lon" href="${href('menu', lang)}#${esc(c.id)}">${stamp(it, lang, { size: FEAT })}${priceHtml(it, lang)}</a>`;
 
 /** Menu: one row per loaf: stamp, name, what is in it, price, and on computers its bridge of eight spans with a picture in every span that is filled. */
 function loafRow(it, lang, best) {
@@ -163,12 +161,12 @@ function home(d, lang) {
   const cats = d.menu.categories.filter((c) => c.items.length);
   const sheet = cats.find(isLoafCat);
   const cta = k.menu ? `<a class="btn acc" href="${href('menu', lang)}">${t.seeMenu}</a>` : `<a class="btn acc" href="${href('about', lang)}">${t.nav.about}</a>`;
-  // the name is the lettering of the logo, never typed. On a phone the five stamps follow at once (order set in the css); the Vietnamese page has no English motto
+  // the name is the lettering of the logo, never typed. On a phone one large stamp follows (order set in the css); the Vietnamese page has no English motto
   const hero = `<section class="hero field${sheet ? '' : ' khong-tem'}" aria-labelledby="hero-title"><div class="w hero-in">
   <div class="hero-text">
     <h1 id="hero-title">${svg(lang, 'logo/chu.svg', 508, 200, '', 'chu')}<span class="sr-only" lang="vi">${esc(d.site.name)}</span></h1>
-    <p class="tagline"><span lang="en">${BRAND}</span> · ${esc(t.tagline)}${lang === 'en' ? `<span class="o" lang="vi">${esc(S.vi.tagline)}</span>` : ''}</p>
-    ${sheet ? stampRow(sheet, lang) : ''}
+    <p class="tagline"><span class="nhan"><span lang="en">${BRAND}</span> · </span>${esc(t.tagline)}${lang === 'en' ? `<span class="o" lang="vi">${esc(S.vi.tagline)}</span>` : ''}</p>
+    ${sheet?.items.includes(best) ? bigStamp(best, sheet, lang) : ''}
     <div class="cta">${cta}${directions(d, lang, 'btn line')}</div>
     ${k.hours ? hoursStatus(lang) : ''}
   </div>

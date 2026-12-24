@@ -36,12 +36,12 @@ test.describe('first visit on a phone', () => {
     }
   });
 
-  test('nothing hidden is loaded: a phone asks for no bridge and for one row of stamps, a computer for no small stamps', async ({ browser, baseURL }) => {
+  test('nothing hidden is loaded: a phone asks for no bridge and for each stamp once', async ({ browser, baseURL }) => {
     const phone = await visit(browser, baseURL, 'thuc-don.html', PHONE);
     expect(phone.files.filter((f) => /\/cau-/.test(f.url))).toEqual([]);
     await phone.ctx.close();
     const home = await visit(browser, baseURL, 'index.html', PHONE);
-    expect(home.files.filter((f) => /\/tem-/.test(f.url))).toHaveLength(6); // five in the row, the House Special once more, larger
+    expect(home.files.filter((f) => /\/tem-/.test(f.url))).toHaveLength(5); // the large one stands twice in the page but is one file
     await home.ctx.close();
     const desk = await visit(browser, baseURL, 'index.html', { viewport: { width: 1440, height: 900 } });
     expect(desk.files.filter((f) => /\/tem-/.test(f.url)).length).toBeLessThanOrEqual(6);
