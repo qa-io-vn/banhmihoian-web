@@ -42,6 +42,7 @@
     "vi": "Mua tại quầy hoặc mang đi.",
     "en": "Buy at the counter or take away."
   },
+  "stampsOnLoaves": true,
   "story": {
     "vi": "Câu chuyện thử của quán.",
     "en": "A test story of the shop."

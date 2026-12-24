@@ -169,15 +169,19 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('#banh-mi')).toBeInViewport();
   });
 
-  test('about: the idea in one picture, two sentences and four short words; the counts come from the menu', async ({ page }) => {
+  test('about: the idea in one picture and two sentences, no word about real stamps while none are printed; the counts come from the menu', async ({ page }) => {
     await page.goto('ve-quan.html');
-    await expect(page.locator('.nam-o img')).toHaveAttribute('alt', 'Năm ổ bánh mì đã gói, mỗi ổ dán một con tem');
+    await expect(page.locator('.nam-o img')).toHaveAttribute('alt', 'Hình vẽ năm ổ bánh mì đã gói, mỗi ổ một con tem');
     await expect(page.locator('.about h2')).toHaveText('Mỗi ổ một con tem.Nhìn tem là biết ổ.');
-    await expect(page.locator('.about .lead')).toHaveText(['Gói xong, ổ nào cũng giống ổ nào. Nên tiệm dán cho mỗi loại một con tem.', 'Bánh Mì Hội An bán năm loại bánh mì kiểu Hội An và bốn món nước, làm tại Ecopark.']);
-    await expect(page.locator('.viec li')).toHaveText(['Gói lại.', 'Dán tem.', 'Đóng ngày.', 'Của bạn.']);
+    await expect(page.locator('.about .lead')).toHaveText(['Trên trang này, mỗi loại bánh mang một con tem riêng.', 'Bánh Mì Hội An bán năm loại bánh mì kiểu Hội An và bốn món nước, làm tại Ecopark.']);
+    await expect(page.locator('.viec')).toHaveCount(0);
     await page.goto('en/about.html');
     await expect(page.locator('.about .lead').last()).toHaveText('Bánh Mì Hội An serves five kinds of Hội An style bánh mì and four drinks, made in Ecopark.');
-    await expect(page.locator('.viec li')).toHaveText(['Wrapped.', 'Stamped.', 'Dated.', 'Yours.']);
+    await expect(page.locator('.viec')).toHaveCount(0);
+    for (const p of [...PAGES, NOT_FOUND]) {
+      await page.goto(p.file);
+      expect(await page.locator('body').innerText(), p.file).not.toMatch(/dán tem|đóng ngày|tiệm dán|stamped|dated\b/i);
+    }
   });
 
   test('no order is taken on the site: no form, no field, no basket, no word that promises one', async ({ page }) => {
@@ -350,6 +354,9 @@ test.describe('filled data: every block appears (synthetic fixture)', () => {
 
   test('about: the story, and the sentence without a place name that the address does not give', async ({ page }) => {
     await page.goto(`${FILLED}ve-quan.html`);
+    // the synthetic shop does put stamps on its loaves (stampsOnLoaves: true)
+    await expect(page.locator('.viec li')).toHaveText(['Gói lại.', 'Dán tem.', 'Đóng ngày.', 'Của bạn.']);
+    await expect(page.locator('.about .lead').first()).toHaveText('Gói xong, ổ nào cũng giống ổ nào. Nên tiệm dán cho mỗi loại một con tem.');
     await expect(page.locator('.story p')).toHaveText('Câu chuyện thử của quán.');
     await expect(page.locator('.about .lead').last()).toHaveText('Bánh Mì Hội An bán ba loại bánh mì kiểu Hội An và một món nước.');
     await page.goto(`${FILLED}en/about.html`);

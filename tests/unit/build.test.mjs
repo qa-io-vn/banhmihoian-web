@@ -318,6 +318,7 @@ describe('the build refuses wrong data (decision table)', () => {
     ['an hours row without an English label', { hours: [{ days: [1], vi: 'a', open: '06:00', close: '20:00' }] }, /labels/],
     ['a story as a list', { story: ['x'] }, /"story" must be/],
     ['a map link with a tracking part', { mapsLink: 'https://maps.app.goo.gl/v6Z9WyjMhbYTJ1m97?g_st=ic' }, /tracking/],
+    ['the stamps as text', { stampsOnLoaves: 'yes' }, /stampsOnLoaves must be/],
     ['an unknown service', { services: ['drive-through'] }, /services must list/],
     ['a service twice', { services: ['takeaway', 'takeaway'] }, /services must list/],
     ['address parts with a stray key', { addressParts: { city: 'x' } }, /addressParts/],

@@ -15,5 +15,6 @@
   "services": ["dine-in", "takeaway", "delivery"],
   "ordering": { "vi": "Gọi điện để đặt giao hàng.", "en": "Call us for delivery." },
   "payment": { "vi": "Trả tiền ở quầy, quét mã QR ngân hàng.", "en": "Pay at the counter by scanning the bank QR." },
+  "stampsOnLoaves": false,
   "story": { "vi": null, "en": null }
 }

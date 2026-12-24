@@ -58,6 +58,7 @@ export function validateShop(s) {
   if (filled(s.mapsLink) && /[?#]/.test(s.mapsLink)) fail(f, 'mapsLink must not carry ?… or #… (drop the tracking part, such as ?g_st=ic)');
   if (filled(s.zalo) && !/^https:\/\/zalo\.me\/[^\s]+$/.test(s.zalo)) fail(f, 'zalo must be a https://zalo.me/... link or null');
   if (filled(s.facebook) && !/^https:\/\/(www\.|m\.)?facebook\.com\/[^\s]+$/.test(s.facebook)) fail(f, 'facebook must be a https://www.facebook.com/... link or null');
+  if (![undefined, null, true, false].includes(s.stampsOnLoaves)) fail(f, 'stampsOnLoaves must be true, false or null');
   if (!Array.isArray(s.hours)) fail(f, 'hours must be a list ([] until the shop gives its hours)');
   const seen = new Set();
   for (const [i, r] of s.hours.entries()) {

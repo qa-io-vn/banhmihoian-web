@@ -211,14 +211,14 @@ ${list}</section>`;
 // ---------- about ----------
 function about(d, lang) {
   const t = S[lang];
-  const story = text(d.shop.story, lang);
+  const story = text(d.shop.story, lang), stamped = d.shop.stampsOnLoaves === true;
   const storyLang = lang === 'en' && !filled(d.shop.story?.en) ? ' lang="vi"' : '';
   const paras = story ? story.split(/\n\s*\n/).map((p) => `<p${storyLang}>${esc(p.trim())}</p>`).join('') : '';
   const loaves = `<picture><source media="(max-width: 699px)" srcset="${srcset(lang, 'nam-o-nho')}" sizes="calc(100vw - 40px)">${art(lang, 'nam-o', t.loavesAlt, { size: sizes(1120, 'calc(100vw - 80px)') })}</picture>`;
   return `${pageHead(t.aboutTitle, '', ' lien')}<div class="field nam-o"><div class="w">${loaves}</div></div>
 <div class="w about"><h2>${t.stampTitle}<br>${t.stampSub}</h2>
-  <div><p class="lead">${t.why}</p><p class="lead">${esc(t.aboutBody(d))}</p>${paras ? `<div class="story">${paras}</div>` : ''}</div>
-  <ol class="viec">${t.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>`;
+  <div><p class="lead">${stamped ? t.why : t.whyDrawn}</p><p class="lead">${esc(t.aboutBody(d))}</p>${paras ? `<div class="story">${paras}</div>` : ''}</div>
+  ${stamped ? `<ol class="viec">${t.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}</div>`;
 }
 
 // ---------- find us ----------

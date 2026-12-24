@@ -18,7 +18,7 @@ Trang không nhận đơn, không có mã QR hay số tài khoản, không theo 
 
 Chỉ sửa tệp trong `data/`, rồi `pnpm build`. Tệp sai thì lệnh dựng **dừng lại và nói sai ở đâu**. Ô chưa biết để `null`: trang tự bỏ phần đó, không để lại chỗ trống. Chữ trong ngoặc vuông kiểu `[SĐT]` cũng tính là chưa biết.
 
-**`data/shop.json`**: `address`, `addressParts` (cho Google), `mapsLink` (bỏ phần `?…`), `phone`, `hours` (`days`: 0 = Chủ Nhật … 6 = Thứ Bảy; giờ `HH:MM`), `services` (`dine-in`, `takeaway`, `delivery`), `ordering`, `payment`, và những ô còn trống `zalo`, `facebook`, `legalName`, `parking`, `holidays`, `story`. `mapsName` chỉ để ghi nhớ tên trên Google Maps, không hiện trên trang.
+**`data/shop.json`**: `address`, `addressParts` (cho Google), `mapsLink` (bỏ phần `?…`), `phone`, `hours` (`days`: 0 = Chủ Nhật … 6 = Thứ Bảy; giờ `HH:MM`), `services` (`dine-in`, `takeaway`, `delivery`), `ordering`, `payment`, `stampsOnLoaves` (`true` khi tem thật đã dán lên bánh: trang “Về tiệm” mới kể chuyện dán tem, đóng ngày), và những ô còn trống `zalo`, `facebook`, `legalName`, `parking`, `holidays`, `story`. `mapsName` chỉ để ghi nhớ tên trên Google Maps, không hiện trên trang.
 
 **`data/menu.json`**: mỗi món có `vi`, `en`, `price` (viết đủ, `35000`), `photo` (tên hình), `ingredients` (theo thứ tự muốn đọc), `badge`; `featured: true` cho ổ đứng lớn trên nền son đậm. `taxIncluded: true` thì hiện dòng “Giá đã gồm thuế.”
 
