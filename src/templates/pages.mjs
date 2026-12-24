@@ -1,12 +1,33 @@
-// The four pages (each in Vietnamese and English) and the 404. A block whose facts are
-// not in data/*.json yet is left out completely; where a whole page would otherwise be empty, one calm line says the
-// shop will post it soon.
-import { esc, href, PAGES, filled, text, tx, formatPrice, phoneDigits, featured, nbsp, addressText, SERVICES } from './lib.mjs';
-import { photo, mark, directions } from './layout.mjs';
-import { CAU, TRIEN } from './motifs.mjs';
+// The four pages (each in Vietnamese and English) and the 404, after the mock-ups of the brand book (S1). A block whose
+// facts are not in data/*.json yet is left out completely; where a whole page would otherwise be empty, one calm line
+// says the shop will post it soon.
+import { esc, href, asset, PAGES, filled, text, tx, formatPrice, phoneDigits, star, nbsp, keep, isLoafCat, addressText, SERVICES } from './lib.mjs';
+import { SETS, STAMPS, GLASSES, drawnRight, sizes } from './art.mjs';
+import { directions } from './layout.mjs';
 import { S, BRAND } from './strings.mjs';
 
+// ---------- pictures ----------
+const attrs = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => ` ${k}="${v}"`).join('');
+const srcset = (lang, name) => SETS[name].widths.map((w) => `${asset(lang, `hinh/${name}-${w}.webp`)} ${w}w`).join(', ');
+/** A webp drawing in every width of art.mjs. */
+function art(lang, name, alt, { size, cls, lazy = false }) {
+  const { w, h, widths } = SETS[name];
+  return `<img${attrs({ class: cls, src: asset(lang, `hinh/${name}-${widths[Math.floor(widths.length / 2)]}.webp`), srcset: srcset(lang, name), sizes: size, width: w, height: h })} alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''}>`;
+}
+/** The same with its night version: on a dark ground a linocut is another drawing, not another colour (files -nen-toi). */
+const artNight = (lang, name, alt, o) => `<picture><source media="(prefers-color-scheme: dark)" srcset="${srcset(lang, `${name}-nen-toi`)}" sizes="${o.size}">${art(lang, name, alt, o)}</picture>`;
+/** A small svg: logos, seals. */
+const svg = (lang, file, w, h, alt = '', cls = '') => `<img${attrs({ class: cls, src: asset(lang, file), width: w, height: h })} alt="${esc(alt)}">`;
+const glass = (lang, name) => `<picture><source media="(prefers-color-scheme: dark)" srcset="${asset(lang, `hinh/${name}-nen-toi.svg`)}"><img src="${asset(lang, `hinh/${name}.svg`)}" width="500" height="500" alt="" loading="lazy"></picture>`;
+
+/** A row of stamps on tablets and computers, five small ones on a phone. The hidden one of the two asks for the same files. */
+const ROW = sizes(137, '(min-width: 700px) calc(25vw - 34px), (min-width: 480px) 84px, calc(20vw - 14px)');
+const FEAT = sizes(204, '(min-width: 700px) 210px, 138px');
+const MENU = sizes(120, '(min-width: 700px) 120px, 92px');
+
+// ---------- words of a dish ----------
 const other = (lang) => (lang === 'en' ? 'vi' : 'en');
+const langAttr = (l, lang) => (l !== lang ? ` lang="${l}"` : '');
 const ext = (url, label, cls, lang) => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}<span class="sr-only"> ${S[lang].opensNewTab}</span></a>`;
 
 /** A dish's name in the page's language (Vietnamese when the English is missing) and the other language's, or null. */
@@ -16,185 +37,175 @@ function names(it, lang) {
   const sub = filled(it[o]) && it[o] !== main.s ? { s: it[o], l: o } : null;
   return { main, sub };
 }
-const langAttr = (l, lang) => (l !== lang ? ` lang="${l}"` : '');
+const subName = (sub) => (sub ? `<p class="alt" lang="${sub.l}">${esc(sub.s)}</p>` : '');
 
-function priceHtml(it, lang, cls = 'price') {
+/** The one way to write a price: the đ smaller than the figures. */
+function priceHtml(it, lang) {
   const p = formatPrice(it.price);
   if (!p) return '';
   const unit = text(it.unit, lang);
-  return `<p class="${cls}"><span class="amt">${p}</span>${unit ? ` <small>${S[lang].perUnit} ${esc(unit)}</small>` : ''}</p>`;
+  return `<p class="price"><span class="amt">${p.replace('đ', '<i>đ</i>')}</span>${unit ? ` <small>${S[lang].perUnit} ${esc(unit)}</small>` : ''}</p>`;
 }
 
-/** "Nên thử · Must try": the page's language first, the other after the dot (the board shows both). */
-function badge(it, lang) {
-  const a = text(it.badge, lang);
-  if (!a) return '';
-  const b = it.badge && filled(it.badge[other(lang)]) && it.badge[other(lang)] !== a ? it.badge[other(lang)] : '';
-  return `<p class="badge"><span${langAttr(it.badge && filled(it.badge[lang]) ? lang : 'vi', lang)}>${esc(a)}</span>${b ? ` · <span lang="${other(lang)}">${esc(b)}</span>` : ''}</p>`;
-}
-
-/** The ingredient rows as on the board: Vietnamese name left, English right, the main ones bold in the accent colour. */
+/** What is in the loaf, as one line: "Thịt heo, gà nướng, chả, … sốt Hội An". A name without its English stays Vietnamese and says so. */
 function ingredients(it, lang) {
-  if (!Array.isArray(it.ingredients) || !it.ingredients.length) return '';
-  const o = other(lang);
-  const rows = it.ingredients.map((g) => {
-    const a = lang === 'en' && filled(g.en) ? { s: g.en, l: 'en' } : { s: g.vi, l: 'vi' };
-    const b = filled(g[o]) ? { s: g[o], l: o } : null;
-    return `<li${g.main ? ' class="main"' : ''}><span${langAttr(a.l, lang)}>${esc(a.s)}</span>${b && b.s !== a.s ? `<span class="o" lang="${b.l}">${esc(b.s)}</span>` : ''}</li>`;
+  const parts = (it.ingredients || []).map((g, i) => {
+    const en = lang === 'en' && filled(g.en);
+    const s = en ? g.en : g.vi;
+    const low = i === 0 || /^(Hoi An|Hội An)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+    return lang === 'en' && !en ? `<span lang="vi">${esc(low)}</span>` : esc(low);
   });
-  return `<ul class="ing" aria-label="${S[lang].ingredients}">${rows.join('')}</ul>`;
-}
-/** The main ingredients on one line (the compact home card). */
-function mainLine(it, lang) {
-  const m = (it.ingredients || []).filter((g) => g.main).map((g) => (lang === 'en' && filled(g.en) ? g.en : g.vi));
-  return m.length ? `<p class="mainline">${esc(m.join(' · '))}</p>` : '';
+  return parts.length ? `<p class="ing">${keep(parts.join(', '))}</p>` : '';
 }
 
-/** One card. full: with the ingredient rows (menu page); otherwise the main ingredients on a line. */
-function dishCard(it, cat, lang, { full, level = 'h3', eager = false }) {
+/** The stamp of a loaf; a loaf without artwork gets a plain stamp with its name on it. */
+function stamp(it, lang, { size, small = false, lazy = false, tag = 'span' }) {
+  const { main } = names(it, lang);
+  if (!STAMPS[it.photo]) return `<${tag} class="tem trong"${langAttr(main.l, lang)}>${esc(main.s)}</${tag}>`;
+  const img = art(lang, `tem-${it.photo}`, S[lang].photoOf(main.s), { size, cls: 'tem', lazy });
+  if (!small) return img;
+  // under 60 px a stamp is another drawing: one thing, no words
+  return `<picture><source media="(max-width: 369px)" srcset="${srcset(lang, `tem-${it.photo}-nho`)}" sizes="calc(20vw - 14px)">${img}</picture>`;
+}
+
+// ---------- parts ----------
+/**
+ * Home: one loaf as its stamp. The first featured loaf has a dark panel with words, the seal to the right of the price;
+ * of the others the stamp says it all, only the price is under it.
+ */
+function stampCard(it, lang, best) {
   const t = S[lang];
   const { main, sub } = names(it, lang);
-  const feat = it.featured === true;
-  const ph = it.photo ? `<div class="frame">${photo(lang, it.photo, t.photoOf(main.s), { lazy: !eager })}</div>` : '';
-  const label = filled(cat.label) ? `<span class="lbl" lang="vi">${esc(cat.label)}</span> ` : '';
-  return `<li class="dish${feat ? ' feat' : ''}" data-item>${ph}${badge(it, lang)}<${level} class="dn">${label}<span class="nm"${langAttr(main.l, lang)}>${esc(main.s)}</span></${level}>${sub ? `<p class="alt" lang="${sub.l}">${esc(sub.s)}</p>` : ''}${tx(it.desc, lang, 'p', 'desc')}${full ? ingredients(it, lang) : mainLine(it, lang)}${priceHtml(it, lang)}</li>`;
+  if (it !== best) {
+    const drawn = !!STAMPS[it.photo];
+    return `<li class="o" data-item>${drawn ? `<h3 class="sr-only"${langAttr(main.l, lang)}>${esc(main.s)}</h3>` : ''}${stamp(it, lang, { size: ROW, lazy: true, tag: 'h3' })}${priceHtml(it, lang)}</li>`;
+  }
+  const things = t.things((it.ingredients || []).length);
+  const seal = it.badge ? text(it.badge, lang) : '';
+  // the seal is drawn in two languages; other words than the drawn ones are set as text
+  const drawnSeal = { 'Nên thử': 'logo/nen-thu.svg', 'Try this': 'logo/nen-thu-en.svg' }[seal];
+  const badge = drawnSeal ? svg(lang, drawnSeal, 60, 60, seal, 'nen-thu') : seal ? `<span class="nen-thu chu-dau">${esc(seal)}</span>` : '';
+  return `<li class="o feat" data-item>${stamp(it, lang, { size: FEAT })}<div class="loi"><h3${langAttr(main.l, lang)}>${esc(main.s)}</h3>${subName(sub)}${things ? `<p class="line">${things}</p>` : ''}<div class="gia-hang">${priceHtml(it, lang)}${badge}</div></div></li>`;
 }
+/** Phone only: all stamps in one row under the name, each with its price. A tap goes to the menu. */
+const stampRow = (c, lang) => `<ul class="hang">${c.items.map((it) => `<li><a href="${href('menu', lang)}#${esc(c.id)}">${stamp(it, lang, { size: ROW, small: true })}${priceHtml(it, lang)}</a></li>`).join('')}</ul>`;
 
-/** A drink (or any dish without photo or ingredients): name, the other name below, a dotted leader, the price. */
-function rowItem(it, lang) {
+/** Menu: one row per loaf: stamp, name, what is in it, price, and on computers its bridge of eight spans with a picture in every span that is filled. */
+function loafRow(it, lang, best) {
+  const feat = it === best;
   const { main, sub } = names(it, lang);
-  const p = formatPrice(it.price);
-  const unit = text(it.unit, lang);
-  return `<li class="drink" data-item><span class="dn"><b${langAttr(main.l, lang)}>${esc(main.s)}</b>${sub ? `<i lang="${sub.l}">${esc(sub.s)}</i>` : ''}${tx(it.desc, lang, 'span', 'desc')}</span>${p ? `<span class="dots" aria-hidden="true"></span><span class="price"><span class="amt">${p}</span>${unit ? ` <small>${S[lang].perUnit} ${esc(unit)}</small>` : ''}</span>` : ''}</li>`;
+  const o = { size: sizes(344, '344px'), lazy: true };
+  let bridge = '';
+  if (drawnRight(it)) {
+    if (feat) bridge = art(lang, `cau-${it.photo}-nen-toi`, '', o);
+    else if (SETS[`cau-${it.photo}`]) bridge = artNight(lang, `cau-${it.photo}`, '', o);
+  }
+  return `<li class="row${feat ? ' feat' : ''}" data-item>${stamp(it, lang, { size: MENU })}<div class="t"><h3${langAttr(main.l, lang)}>${esc(main.s)}</h3>${subName(sub)}${ingredients(it, lang)}${tx(it.desc, lang, 'p', 'ing')}</div>${bridge ? `<div class="cau8">${bridge}</div>` : ''}${priceHtml(it, lang)}</li>`;
 }
 
-const isCardCat = (c) => c.items.some((i) => i.photo || (Array.isArray(i.ingredients) && i.ingredients.length));
+/** A drink: its drawing, the name, the other name below, the price. */
+function drink(it, lang) {
+  const { main, sub } = names(it, lang);
+  return `<li class="ly" data-item>${GLASSES.includes(it.photo) ? glass(lang, it.photo) : ''}<div><h3${langAttr(main.l, lang)}>${esc(main.s)}</h3>${subName(sub)}${tx(it.desc, lang, 'p', 'desc')}${priceHtml(it, lang)}</div></li>`;
+}
+const drinks = (c, lang) => `<ul class="drinks">${c.items.map((it) => drink(it, lang)).join('')}</ul>`;
+
 const catName = (c, lang) => tx({ vi: c.vi, en: c.en }, lang);
-function catTitle(c, lang, level, id) {
+function catTitle(c, lang, id) {
   const o = lang === 'en' ? c.vi : c.en;
   const main = text({ vi: c.vi, en: c.en }, lang);
-  return `<${level} id="${id}">${catName(c, lang)}${filled(o) && o !== main ? ` <span class="alt-t" lang="${other(lang)}">· ${esc(o)}</span>` : ''}</${level}>`;
+  return `<h2 id="${id}">${catName(c, lang)}${filled(o) && o !== main ? ` <span class="alt-t" lang="${other(lang)}">· ${esc(o)}</span>` : ''}</h2>`;
 }
 
-/** The payment line ("Thanh toán tại quầy bằng mã QR ngân hàng."); no QR image, no bank detail, ever. */
-const payment = (d, lang, cls = 'pay') => (d.known.payment ? `<p class="${cls}"><b>${S[lang].payTitle}:</b> ${tx(d.shop.payment, lang)}</p>` : '');
-
-/** The services as small chips. */
+/** How to pay, one whole sentence; no QR image, no bank detail, ever. */
+const payment = (d, lang) => (d.known.payment ? tx(d.shop.payment, lang, 'p', 'pay') : '');
+/** The services on one line: "Ăn tại chỗ · Mang đi · Giao hàng". */
 function services(d, lang) {
   if (!d.known.services) return '';
   const list = SERVICES.filter((s) => d.shop.services.includes(s));
   return `<ul class="chips" aria-label="${S[lang].servicesLabel}">${list.map((s) => `<li>${S[lang].services[s]}</li>`).join('')}</ul>`;
 }
-
-/** The opening-hours table (only called when the shop has given its hours). */
-function hoursTable(shop, lang) {
-  const rows = shop.hours.map((r) => `<tr><th scope="row">${esc(r[lang])}</th><td>${esc(r.open)} – ${esc(r.close)}</td></tr>`);
-  const hol = text(shop.holidays, lang);
-  if (hol) rows.push(`<tr><th scope="row">${S[lang].holidays}</th><td>${tx(shop.holidays, lang)}</td></tr>`);
-  return `<table class="hours"><tbody>${rows.join('')}</tbody></table>`;
-}
 /** The "open now / closed" line; filled in by site.js from the hours, hidden until then (and without hours). */
 const hoursStatus = (lang) => `<p class="status" data-hours-status data-open-until="${S[lang].openUntil}" data-closed-opens="${S[lang].closedOpens}" hidden><span class="dot" aria-hidden="true"></span><span data-text></span></p>`;
 
-/** Call, Zalo, Facebook buttons: one per contact the shop has given. */
-function contactButtons(shop, lang, cls = 'btn line') {
-  const t = S[lang];
-  const phone = phoneDigits(shop.phone);
-  return [
-    phone ? `<a class="${cls}" href="tel:${phone}">${nbsp(`${t.call}: ${shop.phone}`)}</a>` : '',
-    filled(shop.zalo) ? ext(shop.zalo, t.zalo, cls, lang) : '',
-    filled(shop.facebook) ? ext(shop.facebook, t.facebook, cls, lang) : '',
-  ].filter(Boolean);
-}
-const ordering = (d, lang, cls = 'order') => (d.known.ordering ? tx(d.shop.ordering, lang, 'p', cls) : '');
-const mapsName = (d, lang) => (filled(d.shop.mapsName) ? `<p class="muted">${S[lang].onMaps} <span lang="vi">${esc(d.shop.mapsName)}</span></p>` : '');
+const pageHead = (title, extra = '', cls = '') => `<div class="page-h field${cls}"><div class="w"><h1>${title}</h1>${extra}</div></div>`;
 
-const pageHead = (title, extra = '') => `<div class="page-h">${CAU}<div class="w"><h1>${title}</h1>${extra}</div></div>`;
+/** Hours, address and phone, large: what somebody on the way needs. Used on the home page and on "Tìm tiệm". */
+function visitBlock(d, lang, { title = true } = {}) {
+  const t = S[lang];
+  const { known: k, shop } = d;
+  const h = title ? 'h3' : 'h2'; // on "Tìm tiệm" the blocks stand directly under the title of the page
+  const cards = [];
+  if (k.hours) {
+    const rows = shop.hours.map((r) => `<p class="big">${esc(r.open)} – ${esc(r.close)}</p><p>${esc(r[lang])}</p>`).join('');
+    cards.push(`<div class="gio"><${h}>${t.hoursTitle}</${h}>${rows}${k.holidays ? `<p>${t.holidays}: ${tx(shop.holidays, lang)}</p>` : ''}</div>`);
+  }
+  if (k.maps) {
+    const addr = addressText(shop, lang);
+    cards.push(`<div class="noi"><${h}>${t.address}</${h}>${addr ? `<p class="addr">${keep(esc(addr))}</p>` : ''}${k.parking ? `<p>${t.parking}: ${tx(shop.parking, lang)}</p>` : ''}<div class="btns">${directions(d, lang, 'btn acc', t.mapsButton)}</div></div>`);
+  }
+  const links = [k.zalo ? ext(shop.zalo, t.zalo, 'btn line', lang) : '', k.facebook ? ext(shop.facebook, t.facebook, 'btn line', lang) : ''].join('');
+  if (k.phone || links || k.ordering) {
+    const phone = k.phone ? `<p class="big"><a href="tel:${phoneDigits(shop.phone)}">${nbsp(shop.phone)}</a></p>` : '';
+    cards.push(`<div class="goi"><${h}>${k.phone ? t.call : t.contact}</${h}>${phone}${k.ordering ? tx(shop.ordering, lang, 'p', 'order') : ''}${links ? `<div class="btns">${links}</div>` : ''}</div>`);
+  }
+  const more = services(d, lang) + payment(d, lang);
+  if (!cards.length && !more) return '';
+  return `<section class="s visit"${title ? ' aria-labelledby="visit-title"' : ''}><div class="w">${title ? `<h2 id="visit-title">${t.visitTitle}</h2>` : ''}${cards.length ? `\n  <div class="info info-${cards.length}">${cards.join('')}</div>` : ''}${more ? `\n  <div class="more">${more}</div>` : ''}
+</div></section>`;
+}
 
 // ---------- home ----------
 function home(d, lang) {
   const t = S[lang];
   const k = d.known;
-  const cta = k.menu ? `<a class="btn acc" href="${href('menu', lang)}">${t.seeMenu}</a>` : `<a class="btn acc" href="${href('about', lang)}">${t.nav.about}</a>`;
+  const best = star(d.menu);
   const cats = d.menu.categories.filter((c) => c.items.length);
-  const sheetCat = cats.find(isCardCat);
-  const side = sheetCat
-    ? `<div class="sheet"><ul class="cards">${sheetCat.items.map((it) => dishCard(it, sheetCat, lang, { full: false, level: 'h2', eager: true })).join('')}</ul>
-  <p class="sheet-foot"><span class="sub">${t.breadSub}</span><a href="${href('menu', lang)}#${esc(sheetCat.id)}">${t.fullMenu}</a></p></div>`
-    : `<div class="hero-mark">${mark(200, 'mk big')}</div>`;
-  const taglines = [t.tagline, S[other(lang)].tagline];
-  const hero = `<section class="hero" aria-labelledby="hero-title">${CAU}<div class="w hero-in">
+  const sheet = cats.find(isLoafCat);
+  const cta = k.menu ? `<a class="btn acc" href="${href('menu', lang)}">${t.seeMenu}</a>` : `<a class="btn acc" href="${href('about', lang)}">${t.nav.about}</a>`;
+  // the name is the lettering of the logo, never typed. On a phone the five stamps follow at once (order set in the css); the Vietnamese page has no English motto
+  const hero = `<section class="hero field${sheet ? '' : ' khong-tem'}" aria-labelledby="hero-title"><div class="w hero-in">
   <div class="hero-text">
-    ${TRIEN}
-    <h1 id="hero-title"><span class="h-en" lang="en">${BRAND}</span><span class="dia" aria-hidden="true"></span><span class="h-vi" lang="vi">${esc(d.site.name)}</span></h1>
-    <p class="tagline">${esc(taglines[0])}<span aria-hidden="true"> · </span><span class="o" lang="${other(lang)}">${esc(taglines[1])}</span></p>
-    ${services(d, lang)}
+    <h1 id="hero-title">${svg(lang, 'logo/chu.svg', 508, 200, '', 'chu')}<span class="sr-only" lang="vi">${esc(d.site.name)}</span></h1>
+    <p class="tagline"><span lang="en">${BRAND}</span> · ${esc(t.tagline)}${lang === 'en' ? `<span class="o" lang="vi">${esc(S.vi.tagline)}</span>` : ''}</p>
+    ${sheet ? stampRow(sheet, lang) : ''}
     <div class="cta">${cta}${directions(d, lang, 'btn line')}</div>
     ${k.hours ? hoursStatus(lang) : ''}
   </div>
-  ${side}
+  ${sheet ? `<div class="sheet"><h2>${t.stampTitle}</h2><p class="sub">${t.stampSub}</p>
+  <ul class="tems${sheet.items.includes(best) ? '' : ' deu'}">${[...sheet.items].sort((a, b) => (b === best) - (a === best)).map((it) => stampCard(it, lang, best)).join('')}</ul>
+  <p class="sheet-foot"><a href="${href('menu', lang)}#${esc(sheet.id)}">${t.fullMenu}</a></p></div>` : ''}
 </div></section>`;
-
-  const blocks = cats.filter((c) => c !== sheetCat).map((c) => {
+  const rest = cats.filter((c) => c !== sheet).map((c) => {
     const id = `${esc(c.id)}-title`;
-    if (isCardCat(c)) {
-      return `<section class="s band" aria-labelledby="${id}"><div class="w">
-  <div class="sec-h">${catTitle(c, lang, 'h2', id)}</div>
-  <ul class="cards">${c.items.map((it) => dishCard(it, c, lang, { full: false })).join('')}</ul>
-  <p class="more"><a href="${href('menu', lang)}#${esc(c.id)}">${t.fullMenu}</a></p>
-</div></section>`;
-    }
-    return `<section class="s" aria-labelledby="${id}"><div class="w"><div class="panel">
-  ${catTitle(c, lang, 'h2', id)}
-  <ul class="drinks">${c.items.map((it) => rowItem(it, lang)).join('')}</ul>
-</div></div></section>`;
+    return `<section class="s" aria-labelledby="${id}"><div class="w">${catTitle(c, lang, id)}
+  ${drinks(c, lang)}</div></section>`;
   });
-
-  const cards = [];
-  if (k.hours) cards.push(`<div class="card"><h3>${t.hoursTitle}</h3>${hoursTable(d.shop, lang)}</div>`);
-  if (k.address) {
-    cards.push(`<div class="card"><h3>${t.address}</h3><p class="addr">${esc(addressText(d.shop, lang))}</p>${mapsName(d, lang)}${k.parking ? `<p class="muted">${t.parking}: ${tx(d.shop.parking, lang)}</p>` : ''}<div class="btns">${directions(d, lang, 'btn acc', t.mapsButton)}</div></div>`);
-  }
-  const contacts = contactButtons(d.shop, lang);
-  if (contacts.length) cards.push(`<div class="card"><h3>${t.contactTitle}</h3><div class="btns">${contacts.join('')}</div>${ordering(d, lang)}</div>`);
-  const pay = payment(d, lang);
-  const visit = cards.length || pay
-    ? `<section class="s visit" aria-labelledby="visit-title"><div class="w">
-  <h2 id="visit-title">${t.visitTitle}</h2>
-  ${pay}
-  ${cards.length ? `<div class="info info-${cards.length}">${cards.join('')}</div>` : ''}
-</div></section>`
-    : '';
-
-  const values = `<section class="s vals-s" aria-label="${esc(t.v1[0])}"><div class="w"><ul class="vals vals-2">
-  <li class="card">${mark(48)}<h2>${t.v1[0]}</h2><p>${t.v1[1]}</p></li>
-  <li class="card">${mark(48)}<h2>${t.v2[0]}</h2><p>${t.v2[1]}</p></li>
-</ul></div></section>`;
-  return [hero, ...blocks, visit, k.menu ? '' : values].filter(Boolean).join('\n');
+  return [hero, ...rest, visitBlock(d, lang)].filter(Boolean).join('\n');
 }
 
 // ---------- menu ----------
 function menu(d, lang) {
   const t = S[lang];
-  const note = d.known.menu ? tx(d.menu.note, lang, 'p', 'sub note') : '';
-  if (!d.known.menu) {
-    return `${pageHead(t.menuTitle)}<div class="w menu-soon"><div class="soon">${mark(72)}<p>${t.menuSoon}</p></div></div>`;
-  }
+  if (!d.known.menu) return `${pageHead(t.menuTitle)}<div class="w menu-soon"><div class="soon">${svg(lang, 'logo/bieu-tuong.svg', 72, 72)}<p>${t.menuSoon}</p></div></div>`;
+  const best = star(d.menu);
   const cats = d.menu.categories.filter((c) => c.items.length);
+  const note = tx(d.menu.note, lang, 'p', 'note');
   const side = cats.length > 1 ? `<nav class="side" aria-label="${t.menuGroups}">${cats.map((c) => `<a href="#${esc(c.id)}">${catName(c, lang)}</a>`).join('')}</nav>` : '';
-  const body = cats
-    .map((c) => {
-      const id = `${esc(c.id)}-h`;
-      if (isCardCat(c)) {
-        return `<section class="cat" id="${esc(c.id)}" aria-labelledby="${id}">${catTitle(c, lang, 'h2', id)}
-<div class="sheet"><ul class="cards full">${c.items.map((it, i) => dishCard(it, c, lang, { full: true, eager: i < 2 })).join('')}</ul></div></section>`;
-      }
-      return `<section class="cat" id="${esc(c.id)}" aria-labelledby="${id}"><div class="panel">${catTitle(c, lang, 'h2', id)}
-<ul class="drinks">${c.items.map((it) => rowItem(it, lang)).join('')}</ul>${payment(d, lang, 'pay in-panel')}</div></section>`;
-    })
-    .join('\n');
-  const lastIsPanel = cats.length && !isCardCat(cats[cats.length - 1]);
-  return `${pageHead(t.menuTitle, `${note}${side}`)}<div class="w menu-l">${body}${lastIsPanel ? '' : payment(d, lang)}</div>`;
+  const body = cats.map((c) => {
+    const id = `${esc(c.id)}-h`;
+    let list = drinks(c, lang);
+    if (isLoafCat(c)) {
+      // the large bridge with the eight names comes first because it explains the small ones
+      const legend = c.items.some(drawnRight) ? `<div class="cau-chu">${artNight(lang, lang === 'en' ? 'cau-tam-nhip-en' : 'cau-tam-nhip', t.bridgeAlt, { size: sizes(800, '800px'), lazy: true })}<p>${t.bridge}</p></div>\n` : '';
+      list = `${legend}<ul class="rows">${c.items.map((it) => loafRow(it, lang, best)).join('')}</ul>`;
+    }
+    return `<section class="cat" id="${esc(c.id)}" aria-labelledby="${id}">${catTitle(c, lang, id)}
+${list}</section>`;
+  }).join('\n');
+  const tax = d.menu.taxIncluded === true && cats.some((c) => c.items.some((i) => i.price)) ? `<p class="tax">${t.tax}</p>` : '';
+  const after = payment(d, lang) + tax;
+  return `${pageHead(t.menuTitle, `${note}${side}`)}<div class="w menu-l">${body}${after ? `\n<div class="after">${after}</div>` : ''}</div>`;
 }
 
 // ---------- about ----------
@@ -203,42 +214,24 @@ function about(d, lang) {
   const story = text(d.shop.story, lang);
   const storyLang = lang === 'en' && !filled(d.shop.story?.en) ? ' lang="vi"' : '';
   const paras = story ? story.split(/\n\s*\n/).map((p) => `<p${storyLang}>${esc(p.trim())}</p>`).join('') : '';
-  const star = featured(d.menu)[0];
-  const pic = star && star.photo ? `<div class="stamp art"><div class="frame big">${photo(lang, star.photo, t.photoOf(names(star, lang).main.s), { lazy: false })}</div></div>` : mark(200, 'mk big');
-  const cards = [
-    `<li class="card">${mark(48)}<h2>${t.v1[0]}</h2><p>${t.v1[1]}</p></li>`,
-    `<li class="card">${mark(48)}<h2>${t.v2[0]}</h2><p>${t.v2[1]}</p></li>`,
-  ];
-  if (d.known.ordering) cards.push(`<li class="card">${mark(48)}<h2>${S[lang].services.delivery}</h2>${tx(d.shop.ordering, lang, 'p')}</li>`);
-  return `${pageHead(t.aboutTitle)}<div class="w about">
-  <div class="about-art">${pic}</div>
-  <div><p class="lead">${t.aboutBody}</p>${paras ? `<div class="story">${paras}</div>` : ''}${services(d, lang)}${payment(d, lang)}</div>
-</div>
-<div class="w"><ul class="vals vals-${cards.length}">${cards.join('')}</ul></div>`;
+  const loaves = `<picture><source media="(max-width: 699px)" srcset="${srcset(lang, 'nam-o-nho')}" sizes="calc(100vw - 40px)">${art(lang, 'nam-o', t.loavesAlt, { size: sizes(1120, 'calc(100vw - 80px)') })}</picture>`;
+  return `${pageHead(t.aboutTitle, '', ' lien')}<div class="field nam-o"><div class="w">${loaves}</div></div>
+<div class="w about"><h2>${t.stampTitle}<br>${t.stampSub}</h2>
+  <div><p class="lead">${t.why}</p><p class="lead">${esc(t.aboutBody(d))}</p>${paras ? `<div class="story">${paras}</div>` : ''}</div>
+  <ol class="viec">${t.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>`;
 }
 
 // ---------- find us ----------
 function find(d, lang) {
   const t = S[lang];
-  const k = d.known;
-  const rows = [];
-  if (k.address) rows.push(`<div><dt>${t.address}</dt><dd><span class="addr">${esc(addressText(d.shop, lang))}</span>${mapsName(d, lang)}</dd></div>`);
-  if (k.hours) rows.push(`<div><dt>${t.hoursTitle}</dt><dd>${hoursTable(d.shop, lang)}</dd></div>`);
-  if (k.phone) rows.push(`<div><dt>${t.phone}</dt><dd><a href="tel:${phoneDigits(d.shop.phone)}">${nbsp(d.shop.phone)}</a>${ordering(d, lang)}</dd></div>`);
-  if (k.parking) rows.push(`<div><dt>${t.parking}</dt><dd>${tx(d.shop.parking, lang)}</dd></div>`);
-  const buttons = [directions(d, lang, 'btn acc', t.mapsButton), ...contactButtons(d.shop, lang)].filter(Boolean);
-  const sign = `<div class="sign" aria-hidden="true">${CAU}<div class="sign-board"><span class="h-en">${BRAND}</span><span class="h-vi">${esc(d.site.name)}</span><span class="sign-tag">${esc(t.tagline)}</span></div></div>`;
-  const head = pageHead(t.findTitle);
-  if (!rows.length && !buttons.length) return `${head}<div class="w find find-soon"><div class="soon">${mark(72)}<p>${t.findSoon}</p></div>${sign}</div>`;
-  return `${head}<div class="w find">
-  <div class="card">${k.hours ? hoursStatus(lang) : ''}${rows.length ? `<dl>${rows.join('')}</dl>` : ''}${services(d, lang)}${buttons.length ? `<div class="btns">${buttons.join('')}</div>` : ''}</div>
-  ${sign}
-</div>`;
+  const visit = visitBlock(d, lang, { title: false });
+  if (!visit) return `${pageHead(t.findTitle)}<div class="w find-soon"><div class="soon">${svg(lang, 'logo/bieu-tuong.svg', 72, 72)}<p>${t.findSoon}</p></div></div>`;
+  return `${pageHead(t.findTitle, d.known.hours ? hoursStatus(lang) : '')}${visit}`;
 }
 
 const RENDER = { home, menu, about, find };
 
-/** Every page to build: { key, lang, file, title, description, render }. */
+/** Every page to build: { key, lang, file, title, description(d), render(d) }. */
 export const PAGE_LIST = PAGES.flatMap((p) =>
   ['vi', 'en'].map((lang) => ({
     key: p.key,
@@ -252,12 +245,9 @@ export const PAGE_LIST = PAGES.flatMap((p) =>
 
 /** 404: Vietnamese with an English line, links that work from any depth thanks to <base>. */
 export function notFound() {
-  const vi = S.vi;
-  const en = S.en;
-  return `${CAU}<div class="w nf">
-  ${mark(120, 'mk big')}
-  <h1>${vi.notFoundTitle}</h1>
-  <p>${vi.notFoundBody}</p>
+  const { vi, en } = S;
+  return `${pageHead(vi.notFoundTitle)}<div class="w nf">
+  <p class="lead">${vi.notFoundBody}</p>
   <p lang="en">${en.notFoundTitle}. ${en.notFoundBody}</p>
   <div class="cta"><a class="btn acc" href="index.html">${vi.nav.home}</a><a class="btn line" href="thuc-don.html">${vi.seeMenu}</a><a class="btn line" href="en/index.html" lang="en">English</a></div>
 </div>`;

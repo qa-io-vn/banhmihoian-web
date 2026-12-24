@@ -1,5 +1,4 @@
-import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, pageUrl, mapsUrl, phoneDigits, filled, nbsp, addressText } from './lib.mjs';
-import { cauMark } from './motifs.mjs';
+import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, pageUrl, mapsUrl, phoneDigits, filled, nbsp, keep, addressText } from './lib.mjs';
 import { S, BRAND } from './strings.mjs';
 
 /** The page's Content-Security-Policy: nothing is loaded from outside the site, nothing is sent anywhere. */
@@ -15,11 +14,8 @@ export const CSP = [
   "object-src 'none'",
 ].join('; ');
 
-/** An <img> of a dish photo (src/photos/<name>.webp, 560 px wide ovals cut from the menu board). */
-export const photo = (lang, name, alt, { cls = 'ph', lazy = true, w = 560, h = 376 } = {}) =>
-  `<img class="${cls}" src="${asset(lang, `photos/${name}.webp`)}" width="${w}" height="${h}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async">`;
-
-export const mark = (size, cls = 'mk') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${cauMark()}</svg>`;
+/** The two faces that every page shows in its first screen: loaded before the stylesheet asks for them. */
+const PRELOAD = ['playfair-display-latin-900-normal', 'be-vietnam-pro-latin-800-normal'];
 
 /** schema.org data for crawlers: only what data/*.json already says, never a guess. */
 export function jsonLd(d, lang) {
@@ -66,14 +62,15 @@ function langSwitch(key, lang) {
   ).join('')}</div>`;
 }
 
-const wordmark = (d) => `${mark(44)}<span class="wm"><span class="wm-sub" lang="en">${BRAND}</span><span class="wm-name">${esc(d.site.name)}</span></span>`;
+/** Head of a page: the bridge, and beside it the lettering of the logo; on the home page only the bridge, because there the name follows at once, large. */
+const wordmark = (d, lang, key) => `<img class="hieu" src="${asset(lang, 'logo/bieu-tuong-kem.svg')}" width="48" height="48" alt="">${key === 'home' ? '' : `<img class="chu" src="${asset(lang, 'logo/chu.svg')}" width="254" height="100" alt="">`}<span class="sr-only" lang="vi">${esc(d.site.name)}</span>`;
 
 function header(d, page, lang) {
   const t = S[lang];
   const links = PAGES.map((p) => `<li><a href="${href(p.key, lang)}"${p.key === page.key ? ' aria-current="page"' : ''}>${t.nav[p.key]}</a></li>`).join('');
   return `<header class="site-header">
   <div class="w bar">
-    <a class="logo" href="${href('home', lang)}">${wordmark(d)}</a>
+    <a class="logo" href="${href('home', lang)}">${wordmark(d, lang, page.key)}</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="${t.openMenu}" data-close="${t.closeMenu}"><span class="sr-only">${t.openMenu}</span><span class="bars" aria-hidden="true"></span></button>
     <div class="nav-panel" id="site-nav">
       <nav aria-label="${t.navLabel}"><ul>${links}</ul></nav>
@@ -92,7 +89,7 @@ function footer(d, lang) {
   // the legal line holds only the parts the shop has given; with none, there is no line at all
   const parts = [
     filled(shop.legalName) ? `${t.legalLabel} ${esc(shop.legalName.replace(/^Hộ kinh doanh\s+/i, ''))}` : '',
-    addr ? esc(addr) : '',
+    addr ? keep(esc(addr)) : '',
     phone ? `<a href="tel:${phone}">${nbsp(shop.phone)}</a>` : '',
   ].filter(Boolean);
   const social = [
@@ -101,7 +98,7 @@ function footer(d, lang) {
   ].filter(Boolean);
   return `<footer class="site-footer">
   <div class="w foot">
-    <div class="foot-brand"><span class="logo-foot">${wordmark(d)}</span><p>${esc(t.tagline)}</p></div>
+    <div class="foot-brand"><img src="${asset(lang, 'logo/chinh.svg')}" width="124" height="124" alt="${esc(d.site.name)}"></div>
     <nav aria-label="${t.footerNav}"><ul class="foot-links">${links}${social.map((s) => `<li>${s}</li>`).join('')}</ul></nav>
     ${parts.length ? `<p class="legal">${parts.join(' · ')}</p>` : ''}
   </div>
@@ -117,6 +114,7 @@ export function layout(d, page, body) {
   const { lang } = page;
   const t = S[lang];
   const { site } = d;
+  const description = typeof page.description === 'function' ? page.description(d) : page.description;
   const url = page.notFound ? site.url : pageUrl(site.url, page.file);
   const og = site.url + site.ogImage;
   const entry = PAGES.find((p) => p.key === page.key);
@@ -129,19 +127,19 @@ export function layout(d, page, body) {
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
-${page.notFound ? `<base href="${esc(site.basePath)}">\n` : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
+${page.notFound ? `<base href="${esc(site.basePath)}">\n` : ''}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <title>${esc(page.title)}</title>
-<meta name="description" content="${esc(page.description)}">
+<meta name="description" content="${esc(description)}">
 ${page.notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">\n${alternates}`}
 <meta name="theme-color" content="${esc(site.themeColor)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_GB'}">
 <meta property="og:title" content="${esc(page.title)}">
-<meta property="og:description" content="${esc(page.description)}">
+<meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(og)}">
 <meta property="og:image:width" content="1200">
@@ -152,6 +150,7 @@ ${page.notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonic
 <link rel="icon" href="${r}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${r}favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
+${PRELOAD.map((f) => `<link rel="preload" href="${asset(lang, `fonts/${f}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${asset(lang, 'main.css')}">
 <script src="${asset(lang, 'site.js')}"></script>
 ${page.notFound ? '' : `<script type="application/ld+json">${safeJson(jsonLd(d, lang))}</script>\n`}${hours.length ? `<script type="application/json" id="hours-data">${safeJson(hours)}</script>\n` : ''}</head>

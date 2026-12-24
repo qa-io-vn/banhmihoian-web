@@ -1,62 +1,87 @@
-// The words of the interface. Vietnamese first, English beside it. Only what the shop's menu board and its Google Maps
-// listing say; no claim the shop has not made ("kẹp ngay khi gọi", "nướng lại cho nóng", "nhân đầy", "tự làm" stay out).
+// The words of the interface, as in the brand book's mock-ups. Vietnamese first, English beside it. Only what the shop's
+// menu board and its Google Maps listing say; no claim the shop has not made ("kẹp ngay khi gọi", "nướng lại cho nóng",
+// "nhân đầy", "tự làm" stay out). Sentences that hold a number, a price, a place or an hour are functions of the data.
+import { countWord, everyDay, formatPrice, isLoafCat, madeIn } from './lib.mjs';
+
 export const BRAND = 'HoiAn Bread';
+
+/** What the sentences below need: how many loaves and drinks, the lowest price, the hours when they are the same every day. */
+function facts(d) {
+  const loaves = d.menu.categories.filter(isLoafCat).flatMap((c) => c.items);
+  const drinks = d.menu.categories.filter((c) => !isLoafCat(c)).flatMap((c) => c.items);
+  const prices = loaves.map((i) => i.price).filter(Boolean);
+  return { loaves: loaves.length, drinks: drinks.length, from: prices.length ? formatPrice(Math.min(...prices)) : '', hours: everyDay(d.shop), place: madeIn(d.shop) };
+}
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const S = {
   vi: {
     langName: 'Tiếng Việt',
     langLabel: 'Ngôn ngữ',
     skip: 'Bỏ qua, tới nội dung',
-    navLabel: 'Trang của quán',
+    navLabel: 'Trang của tiệm',
     footerNav: 'Tất cả các trang',
     openMenu: 'Mở danh mục',
     closeMenu: 'Đóng danh mục',
-    nav: { home: 'Trang chủ', menu: 'Thực đơn', about: 'Về quán', find: 'Tìm quán' },
+    nav: { home: 'Trang chủ', menu: 'Thực đơn', about: 'Về tiệm', find: 'Tìm tiệm' },
     tagline: 'Hương vị phố cổ',
     seeMenu: 'Xem thực đơn',
     directions: 'Chỉ đường',
     openUntil: 'Đang mở · đến',
     closedOpens: 'Đang nghỉ · mở lại lúc',
-    breadSub: 'Năm loại bánh mì, ổ nào cũng có pate, rau thơm, nộm, ớt chưng và sốt Hội An.',
     fullMenu: 'Xem thành phần từng ổ',
     services: { 'dine-in': 'Ăn tại chỗ', takeaway: 'Mang đi', delivery: 'Giao hàng' },
     servicesLabel: 'Dịch vụ',
-    payTitle: 'Thanh toán',
     hoursTitle: 'Giờ mở cửa',
     holidays: 'Ngày nghỉ',
     address: 'Địa chỉ',
-    phone: 'Điện thoại',
     parking: 'Gửi xe',
-    call: 'Gọi quán',
+    call: 'Gọi tiệm',
+    contact: 'Liên hệ',
     zalo: 'Nhắn Zalo',
     facebook: 'Facebook',
-    contactTitle: 'Liên hệ',
-    visitTitle: 'Ghé quán',
-    onMaps: 'Tên trên Google Maps:',
+    visitTitle: 'Ghé tiệm',
     menuTitle: 'Thực đơn',
-    menuSoon: 'Thực đơn và giá: quán sẽ đăng sớm.',
+    menuSoon: 'Thực đơn và giá: tiệm sẽ đăng sớm.',
     menuGroups: 'Nhóm món',
     perUnit: '/',
-    ingredients: 'Thành phần',
-    aboutTitle: 'Về quán',
-    aboutBody: 'Bánh Mì Hội An (HoiAn Bread) bán bánh mì theo hương vị phố cổ Hội An, cùng các món nước của phố Hội.',
-    v1: ['Hương vị phố cổ', 'Dấu của quán lấy từ phố Hội: Chùa Cầu, con triện đỏ son, giấy kem và đèn vàng.'],
-    v2: ['Sốt Hội An, ớt chưng', 'Ổ nào cũng có pate, rau thơm, nộm, ớt chưng và sốt Hội An.'],
-    findTitle: 'Tìm quán',
-    findSoon: 'Địa chỉ và giờ mở cửa: quán sẽ đăng sớm.',
+    aboutTitle: 'Về tiệm',
+    stampTitle: 'Mỗi ổ một con tem.',
+    stampSub: 'Nhìn tem là biết ổ.',
+    things: (n) => (n > 1 ? `${cap(countWord(n, 'vi'))} thứ trong một ổ.` : ''),
+    why: 'Gói xong, ổ nào cũng giống ổ nào. Nên tiệm dán cho mỗi loại một con tem.',
+    steps: ['Gói lại.', 'Dán tem.', 'Đóng ngày.', 'Của bạn.'],
+    loavesAlt: 'Năm ổ bánh mì đã gói, mỗi ổ dán một con tem',
+    bridge: 'Nhịp cầu có hình là có trong ổ.',
+    bridgeAlt: 'Cầu tám nhịp: thịt heo, gà nướng, chả, pate, rau thơm, nộm, ớt chưng, sốt Hội An',
+    tax: 'Giá đã gồm thuế.',
+    findTitle: 'Tìm tiệm',
+    findSoon: 'Địa chỉ và giờ mở cửa: tiệm sẽ đăng sớm.',
     mapsButton: 'Chỉ đường Google Maps',
     opensNewTab: '(mở thẻ mới)',
     legalLabel: 'Hộ kinh doanh',
-    photoOf: (name) => `Ảnh bánh mì ${name}`,
-    markAlt: 'Biểu tượng Bánh Mì Hội An: Chùa Cầu trong con triện đỏ son',
-    ogAlt: 'Bánh Mì Hội An · HoiAn Bread · Hương vị phố cổ, với ảnh ổ bánh mì Đặc Biệt',
+    photoOf: (name) => `Con tem bánh mì ${name}`,
+    ogAlt: 'Bánh Mì Hội An: mỗi ổ một con tem. Hai ổ bánh đã gói, dán tem Gà Nướng và tem Đặc Biệt',
     notFoundTitle: 'Không có trang này',
     notFoundBody: 'Địa chỉ này không có trang nào. Bạn xem thực đơn hoặc về trang chủ nhé.',
+    aboutBody: (d) => {
+      const f = facts(d);
+      const what = f.loaves ? `${countWord(f.loaves, 'vi')} loại bánh mì kiểu Hội An${f.drinks ? ` và ${countWord(f.drinks, 'vi')} món nước` : ''}` : 'bánh mì kiểu Hội An';
+      return `Bánh Mì Hội An bán ${what}${f.place ? `, làm tại ${f.place}` : ''}.`;
+    },
     descriptions: {
-      home: 'Bánh Mì Hội An (HoiAn Bread): hương vị phố cổ. Bánh mì Đặc Biệt, Hội An, Gà Nướng, Pate Chả, Pate và đồ uống phố Hội.',
-      menu: 'Thực đơn Bánh Mì Hội An: năm loại bánh mì và bốn món đồ uống, giá và thành phần từng ổ.',
-      about: 'Về Bánh Mì Hội An (HoiAn Bread): bánh mì theo hương vị phố cổ Hội An, với pate, rau thơm, nộm, ớt chưng, sốt Hội An.',
-      find: 'Tìm Bánh Mì Hội An: địa chỉ, giờ mở cửa, số điện thoại và chỉ đường Google Maps tới quán.',
+      home: (d) => {
+        const f = facts(d);
+        if (!f.loaves) return `Bánh Mì Hội An · ${BRAND}: bánh mì kiểu Hội An, hương vị phố cổ.`;
+        return `${cap(countWord(f.loaves, 'vi'))} loại bánh mì kiểu Hội An${f.place ? `, làm tại ${f.place}` : ''}${f.from ? `, từ ${f.from}` : ''}.${f.hours ? ` Mở cửa mỗi ngày ${f.hours}.` : ''}`;
+      },
+      menu: (d) => {
+        const f = facts(d);
+        if (!f.loaves) return 'Thực đơn Bánh Mì Hội An: các loại bánh mì kiểu Hội An và món nước của tiệm.';
+        return `Thực đơn Bánh Mì Hội An: ${countWord(f.loaves, 'vi')} loại bánh mì${f.drinks ? ` và ${countWord(f.drinks, 'vi')} món nước` : ''}, giá và thành phần từng ổ.`;
+      },
+      about: (d) => `Mỗi ổ một con tem: nhìn tem là biết ổ. ${S.vi.aboutBody(d)}`,
+      find: () => 'Tìm Bánh Mì Hội An: địa chỉ, giờ mở cửa, số điện thoại và chỉ đường Google Maps tới tiệm.',
     },
   },
   en: {
@@ -73,46 +98,59 @@ export const S = {
     directions: 'Directions',
     openUntil: 'Open now · until',
     closedOpens: 'Closed · opens at',
-    breadSub: 'Five kinds of bánh mì, each with pate, herbs, pickled slaw, chili jam and Hoi An sauce.',
     fullMenu: 'See what is in each one',
     services: { 'dine-in': 'Dine-in', takeaway: 'Takeaway', delivery: 'Delivery' },
     servicesLabel: 'Services',
-    payTitle: 'Payment',
     hoursTitle: 'Opening hours',
     holidays: 'Holidays',
     address: 'Address',
-    phone: 'Phone',
     parking: 'Parking',
     call: 'Call us',
+    contact: 'Contact',
     zalo: 'Message on Zalo',
     facebook: 'Facebook',
-    contactTitle: 'Contact',
     visitTitle: 'Visit us',
-    onMaps: 'Name on Google Maps:',
     menuTitle: 'Menu',
     menuSoon: 'The menu and prices will be posted soon.',
     menuGroups: 'Menu sections',
     perUnit: '/',
-    ingredients: 'Ingredients',
     aboutTitle: 'About us',
-    aboutBody: 'Bánh Mì Hội An (HoiAn Bread) serves bánh mì with the taste of Hội An’s old town, and the old town’s drinks beside it.',
-    v1: ['The taste of the old town', 'Our mark comes from Hội An: the Japanese Covered Bridge, a red seal, cream paper and golden lanterns.'],
-    v2: ['Hoi An sauce, chili jam', 'Every bánh mì comes with pate, herbs, pickled slaw, chili jam and Hoi An sauce.'],
+    stampTitle: 'Every loaf has its stamp.',
+    stampSub: 'The stamp tells you which.',
+    things: (n) => (n > 1 ? `${cap(countWord(n, 'en'))} things in one loaf.` : ''),
+    why: 'Once wrapped, every loaf looks the same. So each kind gets its own stamp.',
+    steps: ['Wrapped.', 'Stamped.', 'Dated.', 'Yours.'],
+    loavesAlt: 'Five wrapped loaves, each with its own stamp',
+    bridge: 'A picture in the span: it is in the loaf.',
+    bridgeAlt: 'A bridge of eight spans: pork, chicken, pork roll, pate, herbs, pickled slaw, chili jam, Hoi An sauce',
+    tax: 'Prices include tax.',
     findTitle: 'Find us',
     findSoon: 'The address and opening hours will be posted soon.',
     mapsButton: 'Directions in Google Maps',
     opensNewTab: '(opens a new tab)',
     legalLabel: 'Household business',
-    photoOf: (name) => `Photo of the ${name} bánh mì`,
-    markAlt: 'Bánh Mì Hội An mark: the Japanese Covered Bridge in a red seal',
-    ogAlt: 'Bánh Mì Hội An · HoiAn Bread · The taste of the old town, with a photo of the House Special bánh mì',
+    photoOf: (name) => `Stamp of the ${name} bánh mì`,
+    ogAlt: 'Bánh Mì Hội An, in Vietnamese: every loaf has its stamp. Two wrapped loaves with the Grilled Chicken and the House Special stamps',
     notFoundTitle: 'Page not found',
     notFoundBody: 'There is no page at this address. Try the menu or the home page.',
+    aboutBody: (d) => {
+      const f = facts(d);
+      const what = f.loaves ? `${countWord(f.loaves, 'en')} kind${f.loaves > 1 ? 's' : ''} of Hội An style bánh mì${f.drinks ? ` and ${countWord(f.drinks, 'en')} drink${f.drinks > 1 ? 's' : ''}` : ''}` : 'Hội An style bánh mì';
+      return `Bánh Mì Hội An serves ${what}${f.place ? `, made in ${f.place}` : ''}.`;
+    },
     descriptions: {
-      home: 'Bánh Mì Hội An (HoiAn Bread): the taste of the old town. House Special, Hoi An Classic, Grilled Chicken, Pate & Pork Roll, Pate.',
-      menu: 'The menu of Bánh Mì Hội An: five kinds of bánh mì and four drinks, with the price and the ingredients of each.',
-      about: 'About Bánh Mì Hội An (HoiAn Bread): bánh mì with the taste of Hội An’s old town, with pate, herbs, pickled slaw and Hoi An sauce.',
-      find: 'Find Bánh Mì Hội An: address, opening hours, phone number and Google Maps directions to the shop.',
+      home: (d) => {
+        const f = facts(d);
+        if (!f.loaves) return `Bánh Mì Hội An · ${BRAND}: Hội An style bánh mì, the taste of the old town.`;
+        return `${cap(countWord(f.loaves, 'en'))} kind${f.loaves > 1 ? 's' : ''} of Hội An style bánh mì${f.place ? `, made in ${f.place}` : ''}${f.from ? `, from ${f.from}` : ''}.${f.hours ? ` Open every day ${f.hours}.` : ''}`;
+      },
+      menu: (d) => {
+        const f = facts(d);
+        if (!f.loaves) return 'The menu of Bánh Mì Hội An: Hội An style bánh mì and drinks.';
+        return `The menu of Bánh Mì Hội An: ${countWord(f.loaves, 'en')} kind${f.loaves > 1 ? 's' : ''} of bánh mì${f.drinks ? ` and ${countWord(f.drinks, 'en')} drink${f.drinks > 1 ? 's' : ''}` : ''}, with the price and the ingredients of each.`;
+      },
+      about: (d) => `Every loaf has its stamp, and the stamp tells you which. ${S.en.aboutBody(d)}`,
+      find: () => 'Find Bánh Mì Hội An: address, opening hours, phone number and Google Maps directions to the shop.',
     },
   },
 };

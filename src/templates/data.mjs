@@ -1,15 +1,13 @@
 // Loads and checks data/site.json, data/shop.json and data/menu.json. The build refuses a file that would put a wrong
 // or broken fact on the page; an empty value (null, "", [] or a "[...]" place-holder) is always allowed: its block is
 // simply left out.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { filled, PHONE_RE, SERVICES } from './lib.mjs';
+import { DRAWINGS, STAMPS, drawnRight } from './art.mjs';
+import { allItems, filled, PHONE_RE, SERVICES } from './lib.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-
-/** The photos a dish can use ("photo"): src/photos/<photo>.webp, cut from the menu board by scripts/crop-photos.mjs. */
-export const PHOTOS = readdirSync(path.join(ROOT, 'src', 'photos')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort();
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -78,6 +76,7 @@ export function validateMenu(m) {
   const f = 'menu.json';
   if (!Array.isArray(m.categories)) fail(f, 'categories must be a list ([] until the shop gives its menu)');
   if (!optPair(m.note ?? null)) fail(f, 'note must be { "vi": ..., "en": ... } or null');
+  if (![undefined, null, true, false].includes(m.taxIncluded)) fail(f, 'taxIncluded must be true, false or null');
   const ids = new Set();
   for (const c of m.categories) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id ?? '')) fail(f, 'every category needs an "id" (small letters, digits, hyphens)');
@@ -91,7 +90,7 @@ export function validateMenu(m) {
       if (it.en !== undefined && !optStr(it.en)) fail(f, `dish "${it.vi}": en must be a text or null`);
       if (it.price !== undefined && it.price !== null && !(Number.isInteger(it.price) && it.price > 0 && it.price % 500 === 0))
         fail(f, `dish "${it.vi}": price must be a whole number of đồng (for example 30000) or null`);
-      if (it.photo !== undefined && it.photo !== null && !PHOTOS.includes(it.photo)) fail(f, `dish "${it.vi}": photo must be one of ${PHOTOS.join(', ')}`);
+      if (it.photo !== undefined && it.photo !== null && !DRAWINGS.includes(it.photo)) fail(f, `dish "${it.vi}": photo must be one of ${DRAWINGS.join(', ')}`);
       if (it.badge !== undefined && !optPair(it.badge)) fail(f, `dish "${it.vi}": badge must be { "vi": ..., "en": ... } or null`);
       if (it.ingredients !== undefined && !(Array.isArray(it.ingredients) && it.ingredients.every((g) => g && filled(g.vi) && optStr(g.en ?? null) && (g.main === undefined || typeof g.main === 'boolean'))))
         fail(f, `dish "${it.vi}": ingredients must be a list of { "vi": ..., "en": ..., "main": true/false }`);
@@ -102,6 +101,9 @@ export function validateMenu(m) {
     }
   }
 }
+
+/** Loaves whose drawn stamp says something else than the data (another number of things): the artwork must be redrawn. */
+export const wrongStamps = (menu) => allItems(menu).filter((it) => STAMPS[it.photo] && Array.isArray(it.ingredients) && it.ingredients.length && !drawnRight(it)).map((it) => it.vi);
 
 /** Reads and checks the three data files. DATA_DIR (tests only) points at another folder holding shop.json and menu.json. */
 export function loadData(env = process.env) {

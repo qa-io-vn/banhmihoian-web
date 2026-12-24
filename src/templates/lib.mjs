@@ -1,4 +1,5 @@
 import { posix } from 'node:path';
+import { STAMPS } from './art.mjs';
 
 // Small helpers shared by the page templates. Everything that comes from data/*.json goes through esc().
 
@@ -79,10 +80,27 @@ export const asset = (lang, file) => `${rootOf(lang)}assets/${file}`;
 /** The public address of a page: the site URL + the file ("index.html" dropped). */
 export const pageUrl = (siteUrl, file) => siteUrl + file.replace(/(^|\/)index\.html$/, '$1');
 
+const WORDS = {
+  vi: ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'],
+  en: ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+};
+/** A count as a word up to ten ("năm", "five"), as figures above it. */
+export const countWord = (n, lang) => WORDS[lang][n] ?? String(n);
+/** "06:30 – 16:00" when the shop keeps the same hours on all seven days; '' otherwise. */
+export const everyDay = (shop) => (shop.hours.length === 1 && shop.hours[0].days.length === 7 ? `${shop.hours[0].open} – ${shop.hours[0].close}` : '');
+/** The place name of "làm tại Ecopark", only when the address the shop has given says so. */
+export const madeIn = (shop) => (/Ecopark/.test(addressText(shop, 'vi')) ? 'Ecopark' : '');
+
+/** A group of loaves: its dishes have a stamp or a list of ingredients. Every other group (drinks) is shown with glasses. */
+export const isLoafCat = (c) => c.items.some((i) => STAMPS[i.photo] || (Array.isArray(i.ingredients) && i.ingredients.length));
+
+/** Pairs of words that must stay together at the end of a line (works on escaped text). */
+export const keep = (s) => s.replace(/Phụng Công|Hưng Yên|Phung Cong|Hung Yen|rau thơm|thịt heo|gà nướng|ớt chưng|sốt Hội An|chili jam|pickled slaw|grilled chicken|pork roll|Hoi An sauce/gi, (m) => m.replace(/ /g, '&nbsp;'));
+
 /** Every dish of the menu, flat. */
 export const allItems = (menu) => menu.categories.flatMap((c) => c.items);
-/** The dishes the home page shows: the ones marked "featured", at most three. */
-export const featured = (menu) => allItems(menu).filter((i) => i.featured === true).slice(0, 3);
+/** The one dish that stands large on its dark ground: the first one marked "featured", or null. */
+export const star = (menu) => allItems(menu).find((i) => i.featured === true) || null;
 
 /** Which facts are known; the templates show a block only when its facts are. */
 export function known(shop, menu) {
@@ -101,7 +119,7 @@ export function known(shop, menu) {
     services: Array.isArray(shop.services) && shop.services.length > 0,
     payment: text(shop.payment, 'vi') !== '',
     menu: allItems(menu).length > 0,
-    featured: featured(menu).length > 0,
+    star: star(menu) !== null,
   };
 }
 

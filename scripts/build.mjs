@@ -6,7 +6,7 @@ import { readFile, writeFile, mkdir, rm, cp, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { layout } from '../src/templates/layout.mjs';
 import { PAGE_LIST, notFound } from '../src/templates/pages.mjs';
-import { loadData, ROOT, DataError } from '../src/templates/data.mjs';
+import { loadData, wrongStamps, ROOT, DataError } from '../src/templates/data.mjs';
 import { known, pageUrl } from '../src/templates/lib.mjs';
 import { S } from '../src/templates/strings.mjs';
 
@@ -23,12 +23,11 @@ try {
 d.known = known(d.shop, d.menu);
 const dist = path.resolve(process.env.DIST_DIR || path.join(ROOT, 'dist'));
 
-// the colours: data/theme.json is the kit's theme; light by default, dark when the device asks for it
+// the colours: data/theme.json holds the values of the brand book; light by default, dark when the device asks for it
 const vars = (o) => Object.entries(o).map(([k, v]) => `--${k.replace(/_/g, '-')}:${v}`).join(';');
-const themeCss = `/* from data/theme.json (colours sampled from the shop's menu board) */\n:root{${vars(d.theme.light)}}\n@media (prefers-color-scheme: dark){:root{${vars(d.theme.dark)}}}\n`;
+const themeCss = `/* from data/theme.json (the colours of the brand book) */\n:root{${vars(d.theme.light)}}\n@media (prefers-color-scheme: dark){:root{${vars(d.theme.dark)}}}\n`;
 
 await rm(dist, { recursive: true, force: true });
-await mkdir(path.join(dist, 'assets', 'photos'), { recursive: true });
 await mkdir(path.join(dist, 'assets', 'fonts'), { recursive: true });
 await mkdir(path.join(dist, 'en'), { recursive: true });
 
@@ -37,12 +36,12 @@ pages.push(['404.html', layout(d, { key: 'notfound', lang: 'vi', file: '404.html
 const used = new Set();
 for (const [file, html] of pages) {
   await writeFile(path.join(dist, file), html);
-  for (const m of html.matchAll(/assets\/photos\/([a-z0-9-]+\.webp)/g)) used.add(m[1]);
+  for (const m of html.matchAll(/assets\/((?:hinh|logo)\/[a-z0-9-]+\.(?:webp|svg))/g)) used.add(m[1]);
 }
 
-// assets: only the photos a page uses and the fonts the stylesheet names (the link check refuses orphans)
+// assets: only the drawings a page uses and the fonts the stylesheet names (the link check refuses orphans)
 const css = await readFile(path.join(ROOT, 'src', 'css', 'main.css'), 'utf8');
-for (const f of await readdir(path.join(ROOT, 'src', 'photos'))) if (used.has(f)) await cp(path.join(ROOT, 'src', 'photos', f), path.join(dist, 'assets', 'photos', f));
+for (const f of used) await cp(path.join(ROOT, 'src', f), path.join(dist, 'assets', f));
 for (const m of css.matchAll(/url\("fonts\/([a-z0-9-]+\.woff2)"\)/g)) await cp(path.join(ROOT, 'src', 'fonts', m[1]), path.join(dist, 'assets', 'fonts', m[1]));
 await writeFile(path.join(dist, 'assets', 'main.css'), themeCss + css);
 await cp(path.join(ROOT, 'src', 'js', 'site.js'), path.join(dist, 'assets', 'site.js'));
@@ -54,4 +53,5 @@ const urls = PAGE_LIST.map((p) => pageUrl(d.site.url, p.file));
 await writeFile(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${d.site.url}sitemap.xml\n`);
 
+for (const name of wrongStamps(d.menu)) console.warn(`Warning: the ingredients of "${name}" are no longer the ones drawn on its stamp; its bridge is left out, the stamp must be redrawn (design/hinh/).`);
 console.log(`Built ${pages.length} pages for ${d.site.url} into ${path.relative(ROOT, dist) || '.'}${path.sep}`);

@@ -1,5 +1,6 @@
 {
   "note": null,
+  "taxIncluded": true,
   "categories": [
     {
       "id": "banh-mi",
@@ -9,7 +10,7 @@
       "items": [
         {
           "vi": "Đặc Biệt", "en": "House Special", "price": 45000, "photo": "dac-biet", "featured": true,
-          "badge": { "vi": "Nên thử", "en": "Must try" },
+          "badge": { "vi": "Nên thử", "en": "Try this" },
           "ingredients": [
             { "vi": "Thịt heo", "en": "Pork", "main": true },
             { "vi": "Gà nướng", "en": "Grilled chicken", "main": true },
@@ -71,10 +72,10 @@
       "vi": "Đồ uống",
       "en": "Drinks",
       "items": [
-        { "vi": "Nước Mót", "en": "Hoi An Herbal Drink", "price": 15000 },
-        { "vi": "Trà Quất", "en": "Kumquat Tea", "price": 15000 },
-        { "vi": "Sữa Đậu Nành", "en": "Soy Milk", "price": 15000 },
-        { "vi": "Trà Chanh", "en": "Lime Iced Tea", "price": 15000 }
+        { "vi": "Nước Thảo Mộc", "en": "Hoi An Herbal Drink", "price": 15000, "photo": "nuoc-thao-moc" },
+        { "vi": "Trà Quất", "en": "Kumquat Tea", "price": 15000, "photo": "tra-quat" },
+        { "vi": "Sữa Đậu Nành", "en": "Soy Milk", "price": 15000, "photo": "sua-dau-nanh" },
+        { "vi": "Trà Chanh", "en": "Lime Iced Tea", "price": 15000, "photo": "tra-chanh" }
       ]
     }
   ]
