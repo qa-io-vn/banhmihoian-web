@@ -119,11 +119,16 @@ test.describe('keyboard', () => {
     expect(seen).toBeGreaterThanOrEqual(5);
   });
 
-  test('touch targets in the header are at least 44 px tall', async ({ page }) => {
-    await page.goto('index.html');
-    await openNav(page);
-    for (const sel of ['.lang a', '.nav-panel ul a', '.logo']) {
-      for (const h of await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(h, sel).toBeGreaterThanOrEqual(44);
+  test('touch targets in the header and the foot are at least 44 px high and 44 px wide, in both languages', async ({ page }) => {
+    for (const f of ['index.html', 'en/index.html']) {
+      await page.goto(f);
+      await openNav(page);
+      for (const sel of ['.lang a', '.nav-panel ul a', '.logo', '.menu-btn', '.foot-links a']) {
+        for (const r of await page.locator(sel).evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, h: b.height }; }))) {
+          expect(r.h, `${f} ${sel} height`).toBeGreaterThanOrEqual(44);
+          expect(r.w, `${f} ${sel} width`).toBeGreaterThanOrEqual(44);
+        }
+      }
     }
   });
 });

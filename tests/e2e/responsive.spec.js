@@ -76,8 +76,8 @@ function measure() {
   const mids = [...navLinks, ...right].map((e) => box(e).top + box(e).height / 2);
   const header = { burger, linesPerLink: burger ? 1 : Math.max(...navLinks.map(lines)), rowSpread: burger ? 0 : Math.max(...mids) - Math.min(...mids) };
 
-  // what a finger must hit: at least 44 px high, and 40 px wide
-  const small = [...document.querySelectorAll('a, button')].filter((e) => shown(e) && !e.closest('.skip')).filter((e) => box(e).height < 43.5 || box(e).width < 40).map((e) => `${name(e)} ${Math.round(box(e).width)}x${Math.round(box(e).height)}`);
+  // what a finger must hit: at least 44 px high and 44 px wide (the one-word link "Menu" of the English pages was 43 px wide)
+  const small = [...document.querySelectorAll('a, button')].filter((e) => shown(e) && !e.closest('.skip')).filter((e) => box(e).height < 43.5 || box(e).width < 43.5).map((e) => `${name(e)} ${Math.round(box(e).width)}x${Math.round(box(e).height)}`);
 
   // the hero: names beside the stamps on computers, above them on smaller screens; exactly one of the two groups of stamps
   const text = document.querySelector('.hero .cta');

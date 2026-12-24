@@ -49,8 +49,8 @@ Lần đầu: `pnpm exec playwright install chromium`. Đặt `SITE_URL` khi d�
 |---|---|
 | `check:links` | Mọi liên kết, ảnh, `#id`, canonical, hreflang, sitemap trỏ tới tệp có thật; không tệp thừa |
 | `check:html` | HTML đúng chuẩn |
-| `test:unit` | Dữ liệu trống, đủ, sai; từng ô một; hình vẽ khớp với thành phần trong dữ liệu |
-| `test:e2e` | Mọi trang từ 320 tới 3840 px, điện thoại cầm ngang, nền tối, bàn phím, axe (WCAG 2.2 AA), CSP, không gọi ra ngoài, trang chủ dưới 900 kB. Thêm hai bản dựng bằng dữ liệu thử `tests/fixtures/filled` và `empty` |
+| `test:unit` | Dữ liệu trống, đủ, sai; từng ô một; hình vẽ khớp với thành phần trong dữ liệu; luật của css (vòng focus không lấy màu chữ, nút đủ 44 px) |
+| `test:e2e` | Mọi trang từ 320 tới 3840 px, điện thoại cầm ngang, nền tối, bàn phím (vòng focus đo bằng điểm ảnh, tương phản 3:1), axe (WCAG 2.2 AA), CSP, không gọi ra ngoài, trang chủ dưới 900 kB. Thêm hai bản dựng bằng dữ liệu thử `tests/fixtures/filled` và `empty` |
 
 ## Đưa lên mạng
 
