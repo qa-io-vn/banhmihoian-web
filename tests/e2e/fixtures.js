@@ -16,20 +16,21 @@ export const atPage = (file) => new RegExp(`${escapeRe(BASE_PATH + file)}$`);
 export const PAGES = [
   { file: 'index.html', key: 'home', lang: 'vi', nav: 'Trang chủ', twin: 'en/index.html' },
   { file: 'thuc-don.html', key: 'menu', lang: 'vi', nav: 'Thực đơn', twin: 'en/menu.html' },
-  { file: 've-quan.html', key: 'about', lang: 'vi', nav: 'Về quán', twin: 'en/about.html' },
-  { file: 'tim-quan.html', key: 'find', lang: 'vi', nav: 'Tìm quán', twin: 'en/find-us.html' },
+  { file: 've-quan.html', key: 'about', lang: 'vi', nav: 'Về tiệm', twin: 'en/about.html' },
+  { file: 'tim-quan.html', key: 'find', lang: 'vi', nav: 'Tìm tiệm', twin: 'en/find-us.html' },
   { file: 'en/index.html', key: 'home', lang: 'en', nav: 'Home', twin: 'index.html' },
   { file: 'en/menu.html', key: 'menu', lang: 'en', nav: 'Menu', twin: 'thuc-don.html' },
   { file: 'en/about.html', key: 'about', lang: 'en', nav: 'About', twin: 've-quan.html' },
   { file: 'en/find-us.html', key: 'find', lang: 'en', nav: 'Find us', twin: 'tim-quan.html' },
 ];
 
-/** Any capitalised word or words in square brackets, as the design kit writes its place-holders ([SĐT], [ĐỊA CHỈ THẬT]). */
+/** Any capitalised word or words in square brackets, as a design writes its place-holders ([SĐT], [TÊN HỘ KINH DOANH]). */
 export const ANY_TOKEN = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/gu;
-/** Words that must never reach a page: sample markers, the kit's "coming soon" fillers, other brands. */
-/** Names of other businesses that must never appear here, kept encoded so that the names are not in this repository. */
+/** Names of other businesses, and a drink's registered name, that must never appear here; encoded so that they are not in this repository either. */
 export const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJ4w7QgxJHDonkiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
-export const FORBIDDEN = [/\bmẫu\b/iu, /\bsample\b/i, /đang cập nhật/i, /coming soon/i, ...OTHER_NAMES.map((n) => new RegExp(n, 'iu')), /\bTBD\b|lorem/i];
+export const TAKEN_DRINK = new RegExp(`(^|[^\\p{L}])${JSON.parse(Buffer.from('WyJtw7N0Il0=', 'base64').toString('utf8'))[0]}([^\\p{L}]|$)`, 'iu');
+/** Words that must never reach a page: sample markers, "coming soon" fillers, other brands. */
+export const FORBIDDEN = [/\bmẫu\b/iu, /\bsample\b/i, /đang cập nhật/i, /coming soon/i, ...OTHER_NAMES.map((n) => new RegExp(n, 'iu')), TAKEN_DRINK, /\bTBD\b|lorem/i];
 
 /** Shop times (Asia/Ho_Chi_Minh is UTC+7). Friday 2026-12-04. */
 export const shopTime = (hhmm, dayOffset = 0) => new Date(Date.parse(`2026-12-04T${hhmm}:00+07:00`) + dayOffset * 86_400_000);
@@ -51,7 +52,12 @@ export const test = base.extend({
       if (m.type() === 'error' || m.type() === 'warning') problems.push(`console.${m.type()}: ${m.text()}`);
     });
     page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-    page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
+    page.on('requestfailed', (r) => {
+      // a picture with several widths: Chromium first asks for the larger file it knows from the page before, then drops
+      // that request for the right one. Whether every picture really loads is tested in content.spec.js.
+      if (r.resourceType() === 'image' && r.failure()?.errorText === 'net::ERR_ABORTED') return;
+      problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`);
+    });
     page.on('response', (r) => {
       if (r.status() >= 400 && !r.request().isNavigationRequest()) problems.push(`http ${r.status()}: ${r.url()}`);
     });

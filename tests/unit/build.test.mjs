@@ -38,6 +38,7 @@ const page = (dist, f) => readFileSync(path.join(dist, f), 'utf8');
 const htmlFiles = (dist) => readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
 const links = (dist) => execFileSync(process.execPath, ['scripts/check-links.mjs', dist], { cwd: root, env: { ...process.env, SITE_URL: '' }, stdio: 'pipe' }).toString();
 const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJ4w7QgxJHDonkiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
+const TAKEN_DRINK = new RegExp(`(^|[^\\p{L}])${JSON.parse(Buffer.from('WyJtw7N0Il0=', 'base64').toString('utf8'))[0]}([^\\p{L}]|$)`, 'iu');
 const ANY_TOKEN = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/u;
 
 describe('the committed data (the real menu board, the Maps listing facts; Zalo, Facebook, business name, story unknown)', () => {
@@ -50,47 +51,62 @@ describe('the committed data (the real menu board, the Maps listing facts; Zalo,
     assert.match(r.out, /Built 9 pages for https:\/\/banhmihoian\.ap\.vn\//);
     assert.match(links(r.dist), /Link check OK/);
   });
-  test('the menu page: five bánh mì with their ingredients and prices, four drinks at 15.000đ, the payment line, no note', () => {
+  test('the menu page: five bánh mì with their ingredients and prices, four drinks at 15.000đ, how to pay, the tax line, no note', () => {
     const vi = page(r.dist, 'thuc-don.html');
     assert.equal((vi.match(/data-item/g) || []).length, 9);
-    assert.deepEqual([...vi.matchAll(/<span class="nm">([^<]+)<\/span>/g)].map((m) => m[1]), ['Đặc Biệt', 'Hội An', 'Gà Nướng', 'Pate Chả', 'Pate']);
-    assert.deepEqual([...vi.matchAll(/class="price"><span class="amt">([^<]+)<\/span>/g)].map((m) => m[1]), ['45.000đ', '35.000đ', '35.000đ', '25.000đ', '20.000đ', '15.000đ', '15.000đ', '15.000đ', '15.000đ']);
-    assert.match(vi, /<p class="badge"><span>Nên thử<\/span> · <span lang="en">Must try<\/span><\/p>/);
-    assert.match(vi, /<li class="main"><span>Thịt heo<\/span><span class="o" lang="en">Pork<\/span><\/li>/);
-    assert.match(vi, /<li><span>Sốt Hội An<\/span><span class="o" lang="en">Hoi An sauce<\/span><\/li>/);
-    assert.match(vi, /<b>Nước Mót<\/b><i lang="en">Hoi An Herbal Drink<\/i>/);
-    assert.match(vi, /Thanh toán tại quầy bằng mã QR ngân hàng\./);
+    assert.deepEqual([...vi.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Đặc Biệt', 'Hội An', 'Gà Nướng', 'Pate Chả', 'Pate', 'Nước Thảo Mộc', 'Trà Quất', 'Sữa Đậu Nành', 'Trà Chanh']);
+    assert.deepEqual([...vi.matchAll(/class="price"><span class="amt">([\d.]+)<i>đ<\/i><\/span>/g)].map((m) => m[1]), ['45.000', '35.000', '35.000', '25.000', '20.000', '15.000', '15.000', '15.000', '15.000']);
+    assert.match(vi, /<p class="ing">Thịt&nbsp;heo, gà&nbsp;nướng, chả, pate, rau&nbsp;thơm, nộm, ớt&nbsp;chưng, sốt&nbsp;Hội&nbsp;An<\/p>/);
+    assert.match(vi, /<p class="pay">Trả tiền ở quầy, quét mã QR ngân hàng\.<\/p><p class="tax">Giá đã gồm thuế\.<\/p>/);
     assert.doesNotMatch(vi, /Giá tham khảo|class="soon"|class="[^"]*note/);
     const en = page(r.dist, 'en/menu.html');
-    assert.match(en, /<span class="nm">House Special<\/span>/);
-    assert.match(en, /Pay at the counter by scanning the bank QR\./);
+    assert.match(en, /<h3>House Special<\/h3>/);
+    assert.match(en, /Pay at the counter by scanning the bank QR\.<\/p><p class="tax">Prices include tax\./);
   });
-  test('every dish photo is a 560 px webp from src/photos with alt text, and only the used photos ship', () => {
+  test('every loaf has its stamp and its bridge, every drink its glass; only the used drawings ship', () => {
     const vi = page(r.dist, 'thuc-don.html');
-    const imgs = [...vi.matchAll(/<img class="ph" src="assets\/photos\/([a-z-]+)\.webp" width="560" height="376" alt="([^"]+)"/g)];
-    assert.deepEqual(imgs.map((m) => m[1]), ['dac-biet', 'hoi-an', 'ga-nuong', 'pate-cha', 'pate']);
-    assert.equal(imgs[0][2], 'Ảnh bánh mì Đặc Biệt');
-    assert.deepEqual(readdirSync(path.join(r.dist, 'assets', 'photos')).sort(), ['dac-biet.webp', 'ga-nuong.webp', 'hoi-an.webp', 'pate-cha.webp', 'pate.webp']);
-    assert.match(page(r.dist, 'en/menu.html'), /alt="Photo of the House Special bánh mì"/);
+    const stamps = [...vi.matchAll(/<img class="tem" src="assets\/hinh\/tem-([a-z-]+)-280\.webp" srcset="[^"]+" sizes="[^"]+" width="400" height="500" alt="([^"]+)"/g)];
+    assert.deepEqual(stamps.map((m) => m[1]), ['dac-biet', 'hoi-an', 'ga-nuong', 'pate-cha', 'pate']);
+    assert.equal(stamps[0][2], 'Con tem bánh mì Đặc Biệt');
+    assert.match(page(r.dist, 'en/menu.html'), /alt="Stamp of the House Special bánh mì"/);
+    assert.equal((vi.match(/<div class="cau8">/g) || []).length, 5);
+    for (const g of ['nuoc-thao-moc', 'tra-quat', 'sua-dau-nanh', 'tra-chanh']) assert.match(vi, new RegExp(`<source media="\\(prefers-color-scheme: dark\\)" srcset="assets/hinh/${g}-nen-toi\\.svg"><img src="assets/hinh/${g}\\.svg"`));
+    const html = htmlFiles(r.dist).map((f) => page(r.dist, f)).join('');
+    for (const f of readdirSync(path.join(r.dist, 'assets', 'hinh'))) assert.ok(html.includes(`assets/hinh/${f}`), f);
+    assert.equal(existsSync(path.join(r.dist, 'assets', 'photos')), false);
   });
-  test('home: brand line, tagline, the stamp sheet of five in the hero, the drinks, then the visit block', () => {
+  test('home: the lettering as the name, the tagline, the stamps in the hero, the drinks, then the visit block', () => {
     const home = page(r.dist, 'index.html');
-    assert.match(home, /<h1 id="hero-title"><span class="h-en" lang="en">HoiAn Bread<\/span><span class="dia" aria-hidden="true"><\/span><span class="h-vi" lang="vi">Bánh Mì Hội An<\/span><\/h1>/);
-    assert.match(home, /<p class="tagline">Hương vị phố cổ<span aria-hidden="true"> · <\/span><span class="o" lang="en">The taste of the old town<\/span><\/p>/);
-    assert.match(home, /<div class="sheet">/);
-    assert.equal((home.match(/<li class="dish/g) || []).length, 5);
-    assert.equal((home.match(/<li class="drink"/g) || []).length, 4);
+    assert.match(home, /<h1 id="hero-title"><img class="chu" src="assets\/logo\/chu\.svg" width="508" height="200" alt=""><span class="sr-only" lang="vi">Bánh Mì Hội An<\/span><\/h1>/);
+    assert.match(home, /<p class="tagline"><span lang="en">HoiAn Bread<\/span> · Hương vị phố cổ<\/p>/);
+    assert.equal((home.match(/<li class="o[ "]/g) || []).length, 5);
+    assert.equal((home.match(/<li class="ly"/g) || []).length, 4);
+    assert.match(home, /<p class="line">Tám thứ trong một ổ\.<\/p>/);
     assert.ok(home.indexOf('hero-title') < home.indexOf('class="sheet"') && home.indexOf('class="sheet"') < home.indexOf('do-uong-title') && home.indexOf('do-uong-title') < home.indexOf('visit-title'));
+  });
+  test('descriptions for search engines are built from the data', () => {
+    const desc = (f) => /<meta name="description" content="([^"]+)">/.exec(page(r.dist, f))[1];
+    assert.equal(desc('index.html'), 'Năm loại bánh mì kiểu Hội An, làm tại Ecopark, từ 20.000đ. Mở cửa mỗi ngày 06:30 – 16:00.');
+    assert.equal(desc('en/index.html'), 'Five kinds of Hội An style bánh mì, made in Ecopark, from 20.000đ. Open every day 06:30 – 16:00.');
+    assert.equal(desc('thuc-don.html'), 'Thực đơn Bánh Mì Hội An: năm loại bánh mì và bốn món nước, giá và thành phần từng ổ.');
+    const fewer = structuredClone(MENU);
+    fewer.categories[0].items.length = 4; // the cheapest loaf goes
+    const x = build({ ...SHOP, hours: [{ ...SHOP.hours[0], days: [1, 2, 3, 4, 5, 6] }] }, fewer);
+    assert.equal(/<meta name="description" content="([^"]+)">/.exec(page(x.dist, 'index.html'))[1], 'Bốn loại bánh mì kiểu Hội An, làm tại Ecopark, từ 25.000đ.');
+  });
+  test('the drink kept its place but not its old, registered name; no file of the output says it', () => {
+    for (const f of readdirSync(r.dist, { recursive: true }).map(String).filter((x) => /\.(html|css|js|svg|xml|txt)$/.test(x))) assert.doesNotMatch(page(r.dist, f).normalize('NFC'), TAKEN_DRINK, f);
+    assert.match(page(r.dist, 'en/menu.html'), /<h3>Hoi An Herbal Drink<\/h3><p class="alt" lang="vi">Nước Thảo Mộc<\/p>/);
   });
   test('the shop facts appear: address, map link, hours, phone, services, delivery by phone; still no Zalo, Facebook, business name, story', () => {
     const home = page(r.dist, 'index.html');
-    assert.match(home, /<p class="addr">189A Marina, Khu đô thị Ecopark, Phụng Công, Hưng Yên<\/p>/);
+    assert.match(home, /<p class="addr">189A Marina, Khu đô thị Ecopark, Phụng&nbsp;Công, Hưng&nbsp;Yên<\/p>/);
     assert.match(home, /href="https:\/\/maps\.app\.goo\.gl\/v6Z9WyjMhbYTJ1m97" target="_blank" rel="noopener noreferrer"/);
-    assert.match(home, /<th scope="row">Thứ Hai – Chủ Nhật<\/th><td>06:30 – 16:00<\/td>/);
+    assert.match(home, /<p class="big">06:30 – 16:00<\/p><p>Thứ Hai – Chủ Nhật<\/p>/);
     assert.match(home, /href="tel:\+84977287042"/);
     assert.match(home, /<li>Ăn tại chỗ<\/li><li>Mang đi<\/li><li>Giao hàng<\/li>/);
     assert.match(home, /Gọi điện để đặt giao hàng\./);
-    assert.match(page(r.dist, 'en/find-us.html'), /189A Marina, Ecopark, Phung Cong, Hung Yen/);
+    assert.match(page(r.dist, 'en/find-us.html'), /189A Marina, Ecopark, Phung&nbsp;Cong, Hung&nbsp;Yen/);
     for (const f of htmlFiles(r.dist)) {
       const html = page(r.dist, f);
       assert.doesNotMatch(html, /zalo\.me|facebook\.com|class="story"|Hộ kinh doanh|g_st=|<iframe/, `${f}: an unknown fact or a tracking link`);
@@ -126,7 +142,7 @@ describe('the empty fixture (no menu, every fact empty)', () => {
     assert.equal(r.ok, true, r.out);
     assert.match(r.out, /Built 9 pages/);
     for (const f of ['index.html', 'thuc-don.html', 've-quan.html', 'tim-quan.html', 'en/index.html', 'en/menu.html', 'en/about.html', 'en/find-us.html', '404.html', 'sitemap.xml', 'robots.txt', '.nojekyll', 'favicon.svg', 'assets/og.png', 'CNAME']) assert.ok(existsSync(path.join(r.dist, f)), f);
-    assert.deepEqual(readdirSync(path.join(r.dist, 'assets', 'photos')), []);
+    assert.deepEqual(readdirSync(path.join(r.dist, 'assets', 'hinh')).filter((f) => !f.startsWith('nam-o')), [], 'only the wrapped loaves of the about page are left');
     assert.match(links(r.dist), /Link check OK/);
   });
   test('no page shows a price, a phone, a map, hours, a contact link or a legal line', () => {
@@ -134,7 +150,7 @@ describe('the empty fixture (no menu, every fact empty)', () => {
       const html = page(r.dist, f);
       assert.doesNotMatch(html, /\d{1,3}(\.\d{3})+đ/, `${f}: a price`);
       assert.doesNotMatch(html, /href="tel:|google\.com\/maps|goo\.gl|zalo\.me|facebook\.com/, `${f}: a contact link`);
-      assert.doesNotMatch(html, /class="(hours|price|legal|cards|status|story|pay|chips)"|id="hours-data"/, `${f}: a block that needs a fact`);
+      assert.doesNotMatch(html, /class="(price|legal|sheet|hang|tems|info|more|status|story|pay|tax|chips)[" ]|id="hours-data"/, `${f}: a block that needs a fact`);
       assert.doesNotMatch(html, ANY_TOKEN, `${f}: a place-holder token`);
       for (const name of OTHER_NAMES) assert.equal(html.toLowerCase().includes(name), false, `${f}: another business's name`);
       assert.doesNotMatch(html, /\bmẫu\b|sample|đang cập nhật|coming soon/i, `${f}: filler`);
@@ -165,12 +181,13 @@ describe('the filled fixture (synthetic facts)', () => {
   });
   test('prices, phone, map, Zalo, Facebook, hours and the legal line appear', () => {
     const home = page(r.dist, 'index.html');
-    assert.match(home, /30\.000đ<\/span> <small>\/ ổ<\/small>/);
+    assert.match(home, /30\.000<i>đ<\/i><\/span> <small>\/ ổ<\/small>/);
     assert.match(home, /href="tel:\+84900000000"/);
     assert.match(home, /href="https:\/\/maps\.app\.goo\.gl\/thu123" target="_blank" rel="noopener noreferrer"/);
     assert.match(home, /href="https:\/\/zalo\.me\/0900000000"/);
     assert.match(home, /href="https:\/\/www\.facebook\.com\/trang-thu"/);
-    assert.match(home, /<th scope="row">Thứ Hai – Thứ Sáu<\/th><td>06:00 – 20:00<\/td>/);
+    assert.match(home, /<p class="big">06:00 – 20:00<\/p><p>Thứ Hai – Thứ Sáu<\/p><p class="big">06:30 – 21:00<\/p>/);
+    assert.match(home, /<p>Ngày nghỉ: <span>Nghỉ mùng 1 Tết<\/span><\/p>/);
     assert.match(home, /id="hours-data">\[\{"days":\[1,2,3,4,5\],"open":"06:00","close":"20:00"\}/);
     assert.match(home, /<p class="legal">Hộ kinh doanh Thử · /);
     assert.match(page(r.dist, 'thuc-don.html'), /<nav class="side"/);
@@ -199,6 +216,45 @@ describe('the filled fixture (synthetic facts)', () => {
       assert.doesNotMatch(html, /<script>alert|<img src=x|<b onmouseover/, f);
     }
     assert.match(page(rr.dist, 've-quan.html'), /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  });
+});
+
+describe('one fact alone (decision table of the visit block and the sentences)', () => {
+  const only = (o, menu = EMENU) => page(build({ ...ESHOP, ...o }, menu).dist, 'tim-quan.html');
+  const blocks = (html) => [...html.matchAll(/<div class="(gio|noi|goi|more)">/g)].map((m) => m[1]);
+  const cases = [
+    ['hours', { hours: SHOP.hours }, ['gio']],
+    ['address', { address: SHOP.address }, ['noi']],
+    ['map link without an address', { mapsLink: SHOP.mapsLink }, ['noi']],
+    ['phone', { phone: SHOP.phone }, ['goi']],
+    ['Zalo without a phone', { zalo: 'https://zalo.me/0900000000' }, ['goi']],
+    ['services', { services: ['takeaway'] }, ['more']],
+    ['payment', { payment: SHOP.payment }, ['more']],
+    ['parking alone says nothing without a place', { parking: { vi: 'Trước cửa', en: null } }, []],
+  ];
+  for (const [name, o, want] of cases) test(`${name} -> ${want.join(', ') || 'the "posted soon" line'}`, () => {
+    const html = only(o);
+    assert.deepEqual(blocks(html), want);
+    assert.equal(/class="soon"/.test(html), want.length === 0);
+    assert.doesNotMatch(html, /undefined|null|NaN|<p class="[a-z]+"><\/p>|<div class="[a-z -]+"><\/div>/);
+  });
+  test('Zalo without a phone is called "Liên hệ", not "Gọi tiệm"', () => assert.match(only({ zalo: 'https://zalo.me/0900000000' }), /<h2>Liên hệ<\/h2><div class="btns"><a class="btn line" href="https:\/\/zalo\.me/));
+  test('the tax line: only when the shop has said so, and only beside prices', () => {
+    const vi = (m) => page(build(SHOP, m).dist, 'thuc-don.html');
+    for (const v of [null, false]) assert.doesNotMatch(vi({ ...MENU, taxIncluded: v }), /gồm thuế/);
+    const free = structuredClone(MENU);
+    for (const c of free.categories) for (const i of c.items) i.price = null;
+    assert.doesNotMatch(vi(free), /gồm thuế|class="price"/);
+    assert.match(vi(MENU), /gồm thuế/);
+  });
+  test('ingredients that no longer match the stamp: a warning, and the bridge goes; the rest stays', () => {
+    const m = structuredClone(MENU);
+    m.categories[0].items[4].ingredients.pop();
+    const r = build(SHOP, m);
+    assert.equal(r.ok, true, r.out);
+    const html = page(r.dist, 'thuc-don.html');
+    assert.equal((html.match(/<div class="cau8">/g) || []).length, 4);
+    assert.match(html, /<h3>Pate<\/h3>/);
   });
 });
 
@@ -238,7 +294,7 @@ describe('the base path (the domain banhmihoian.ap.vn at "/"; a sub-path still w
     for (const f of htmlFiles(r.dist)) {
       for (const m of page(r.dist, f).matchAll(/\s(?:href|src|srcset)="([^"]+)"/g)) {
         if (f === '404.html' && m[1] === '/banhmihoian-web/') continue;
-        assert.doesNotMatch(m[1], /^\//, `${f}: ${m[1]}`);
+        for (const ref of m[1].split(', ')) assert.doesNotMatch(ref, /^\//, `${f}: ${ref}`);
       }
     }
   });
@@ -289,6 +345,7 @@ describe('the build refuses wrong data (decision table)', () => {
     ['a price in thousands by mistake', dish({ price: 30.5 }), /whole number of đồng/],
     ['an unknown photo', dish({ photo: 'pizza' }), /photo must be one of/],
     ['an old drawing field', dish({ art: 'banh-mi' }), /unknown field "art"/],
+    ['the tax line as text', { ...dish({}), taxIncluded: 'yes' }, /taxIncluded must be/],
     ['a badge as a list', dish({ badge: ['x'] }), /badge must be/],
     ['an ingredient without a name', dish({ ingredients: [{ en: 'Pork' }] }), /ingredients must be a list/],
     ['main as text', dish({ ingredients: [{ vi: 'Thịt', main: 'yes' }] }), /ingredients must be a list/],

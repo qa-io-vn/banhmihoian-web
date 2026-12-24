@@ -1,88 +1,96 @@
-// Layout at every width a visitor may bring, from a small phone to a 4K monitor.
-// ISTQB: boundary value analysis on each breakpoint of main.css (480/481, 700/701, 1023/1024, 1100/1101, 1279/1280,
-// 1599/1600 and the big-screen steps), equivalence classes in between (390 phone, 768 tablet, 1440 laptop, 2560 QHD),
-// and a checklist per page: nothing scrolls sideways, the header is one row or the phone menu, every text of a stamp
-// stays inside the stamp's inner line, the menu's stamps leave no empty slot, the footer reaches the bottom.
-import { test, expect, PAGES, isPhone } from './fixtures.js';
+// Layout at every width a visitor may bring, from a small phone to a 4K monitor, and phones held sideways.
+// ISTQB: boundary value analysis on each breakpoint of main.css (339/340, 369/370, 379/380, 389/390, 479/480, 699/700, 899/900,
+// 1099/1100, 1279/1280, 1599/1600 and the big-screen steps), equivalence classes in between (390 phone, 768 tablet,
+// 1440 laptop, 2560 QHD), and a checklist per page: nothing scrolls sideways, nothing is cut or lies over something else,
+// the header is one row or the phone menu, everything to tap is large enough, the footer reaches the bottom.
+import { test, expect, PAGES, FILLED, isPhone } from './fixtures.js';
 
-const WIDTHS = [360, 390, 480, 481, 600, 700, 701, 768, 900, 1023, 1024, 1100, 1101, 1279, 1280, 1440, 1599, 1600, 1920, 2560, 3840];
-/** The width up to which the header shows the menu button and the hero stacks (main.css "tablets"). */
-const TABLET = 1023;
+const WIDTHS = [320, 339, 340, 360, 369, 370, 379, 380, 389, 390, 479, 480, 600, 699, 700, 768, 899, 900, 1024, 1099, 1100, 1279, 1280, 1440, 1599, 1600, 1920, 2560, 3200, 3840];
+/** The width up to which the header shows the menu button and the hero stacks (main.css "computers"). */
+const TABLET = 1099;
 
 /** Everything measured in the page, in on-screen pixels (getBoundingClientRect includes CSS zoom). */
 function measure() {
   const de = document.documentElement;
-  const zoom = parseFloat(getComputedStyle(document.querySelector('main')).zoom) || 1;
+  const W = de.clientWidth;
   const box = (el) => el.getBoundingClientRect();
+  /** The pieces of an element's visible text (words for screen readers left out). */
+  const rects = (el) => {
+    const out = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      if (!walk.currentNode.data.trim() || walk.currentNode.parentElement.closest('.sr-only')) continue;
+      const r = document.createRange();
+      r.selectNodeContents(walk.currentNode);
+      out.push(...[...r.getClientRects()].filter((x) => x.width > 1));
+    }
+    return out;
+  };
   const textBox = (el) => {
-    const r = document.createRange();
-    r.selectNodeContents(el);
-    return r.getBoundingClientRect();
+    const all = rects(el);
+    return { left: Math.min(...all.map((r) => r.left)), right: Math.max(...all.map((r) => r.right)), top: Math.min(...all.map((r) => r.top)), bottom: Math.max(...all.map((r) => r.bottom)) };
   };
   const lines = (el) => {
-    const r = document.createRange();
-    r.selectNodeContents(el);
-    return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    let n = 0;
+    let bottom = -Infinity;
+    for (const r of rects(el).sort((a, b) => a.top - b.top)) {
+      if (r.top + r.height / 2 > bottom) n++;
+      bottom = Math.max(bottom, r.bottom);
+    }
+    return n;
   };
-  const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && box(el).width > 0;
+  const shown = (el) => !!el && el.checkVisibility() && box(el).width > 1;
+  const name = (el) => `${el.tagName.toLowerCase()}.${el.className || ''} "${(el.textContent || el.alt || '').trim().slice(0, 30)}"`;
+  const hit = (a, b, tol = 1) => a.left < b.right - tol && b.left < a.right - tol && a.top < b.bottom - tol && b.top < a.bottom - tol;
+
+  // text: every line of every text stays inside the window, no box cuts its own text off
+  const cut = [];
+  for (const el of document.querySelectorAll('h1, h2, h3, p, li, a, .amt, .addr, .big')) {
+    if (!shown(el) || el.closest('.sr-only, .skip')) continue;
+    for (const r of rects(el)) if (r.left < -0.5 || r.right > W + 0.5) cut.push(`${name(el)} ${Math.round(r.left)}..${Math.round(r.right)}`);
+    const over = getComputedStyle(el).overflow;
+    if (over !== 'visible' && el.scrollWidth > el.clientWidth + 1) cut.push(`${name(el)} is cut off`);
+  }
+
+  // pairs that stand side by side never touch: name and price of a row, price and seal, neighbours in a row of prices, numbers and their column
+  const clash = [];
+  for (const row of document.querySelectorAll('.row')) {
+    const price = row.querySelector('.amt');
+    if (price) for (const r of rects(row.querySelector('h3'))) if (hit(r, box(price))) clash.push(`name and price of "${row.querySelector('h3').textContent}"`);
+    const cells = [...row.children].filter(shown);
+    if (row.querySelector('.cau8') && shown(row.querySelector('.cau8'))) for (const a of cells) for (const b of cells) if (a !== b && hit(box(a), box(b))) clash.push(`${name(a)} over ${name(b)}`);
+  }
+  for (const sel of ['.hang .amt', '.tems .o:not(.feat) .amt', '.ly h3', '.ly .alt', '.nav-panel ul a', '.foot-links a', '.side a', '.cta .btn', '.chips li']) {
+    const all = [...document.querySelectorAll(sel)].filter(shown);
+    for (let i = 1; i < all.length; i++) if (hit(textBox(all[i - 1]), textBox(all[i]))) clash.push(`${sel}: ${name(all[i - 1])} and ${name(all[i])}`);
+  }
+  for (const b of document.querySelectorAll('.big')) if (textBox(b).right > box(b.parentElement).right + 1) clash.push(`${name(b)} is wider than its column`);
+  const seal = document.querySelector('img.nen-thu');
+  const feat = seal ? { beside: Math.abs((box(seal).top + box(seal).bottom) / 2 - (() => { const r = box(document.querySelector('.o.feat .amt')); return (r.top + r.bottom) / 2; })()) < 6, inside: box(seal).right <= box(document.querySelector('.o.feat')).right - 8 } : null;
 
   // header: the menu button, or every link, the language switch and the button on one row inside the window
   const btn = document.querySelector('.menu-btn');
   const navLinks = [...document.querySelectorAll('.nav-panel ul a')];
   const right = [...document.querySelectorAll('.nav-panel .lang, .nav-panel .r .btn')];
-  const header = {
-    burger: shown(btn),
-    linesPerLink: shown(btn) ? 1 : Math.max(...navLinks.map(lines)),
-    rowSpread: shown(btn) ? 0 : (() => {
-      const mids = [...navLinks, ...right].map((e) => box(e).top + box(e).height / 2);
-      return Math.max(...mids) - Math.min(...mids);
-    })(),
-    clipped: shown(btn) ? [] : right.filter((e) => e.scrollWidth > e.clientWidth + 1 || box(e).right > de.clientWidth + 0.5).map((e) => e.className),
-  };
+  const burger = shown(btn);
+  const mids = [...navLinks, ...right].map((e) => box(e).top + box(e).height / 2);
+  const header = { burger, linesPerLink: burger ? 1 : Math.max(...navLinks.map(lines)), rowSpread: burger ? 0 : Math.max(...mids) - Math.min(...mids) };
 
-  // stamps: the text of every part stays within the inner line (outline-offset inside the stamp's edge)
-  const outside = [];
-  for (const card of document.querySelectorAll('.sheet .dish')) {
-    const c = box(card);
-    const inset = Math.max(0, -parseFloat(getComputedStyle(card).outlineOffset) * zoom) - 0.5;
-    for (const el of card.querySelectorAll('.dn, .alt, .badge, .mainline, .amt, .ing li > span')) {
-      const t = el.classList.contains('badge') ? box(el) : textBox(el);
-      if (!t.width) continue;
-      if (t.left < c.left + inset || t.right > c.right - inset) outside.push(`${card.querySelector('.nm')?.textContent}: ${el.className || el.textContent} ${Math.round(t.left - c.left)}..${Math.round(c.right - t.right)} (line ${Math.round(inset)})`);
-    }
-  }
+  // what a finger must hit: at least 44 px high, and 40 px wide
+  const small = [...document.querySelectorAll('a, button')].filter((e) => shown(e) && !e.closest('.skip')).filter((e) => box(e).height < 43.5 || box(e).width < 40).map((e) => `${name(e)} ${Math.round(box(e).width)}x${Math.round(box(e).height)}`);
 
-  // the menu page's stamp sheet: every row of stamps spans the whole sheet (no empty slot)
-  const gaps = [];
-  for (const grid of document.querySelectorAll('.sheet .cards.full')) {
-    const g = box(grid);
-    const rows = new Map();
-    for (const card of grid.children) {
-      const r = box(card);
-      const k = Math.round(r.top);
-      const row = rows.get(k) || { l: Infinity, r: -Infinity };
-      rows.set(k, { l: Math.min(row.l, r.left), r: Math.max(row.r, r.right) });
-    }
-    for (const [top, row] of rows) if (row.r - row.l < g.width - 2) gaps.push(`row at ${top}: ${Math.round(row.r - row.l)} of ${Math.round(g.width)}`);
-  }
+  // the hero: names beside the stamps on computers, above them on smaller screens; exactly one of the two groups of stamps
+  const text = document.querySelector('.hero .cta');
+  const sheet = document.querySelector('.hero .o.feat');
+  const hero = text && sheet ? { stacked: box(sheet).top >= box(text).bottom - 1, row: shown(document.querySelector('.hang')), others: shown(document.querySelector('.tems .o:not(.feat)')) } : null;
 
-  // the hero: names beside the stamp sheet on wide screens, above it from the tablet width down
-  const text = document.querySelector('.hero-text');
-  const sheet = document.querySelector('.hero .sheet');
-  const hero = text && sheet ? { stacked: box(sheet).top >= box(text).bottom - 1 } : null;
-
-  const tagline = document.querySelector('.tagline .o');
-  const hours = [...document.querySelectorAll('.hours td')].map(lines);
   const footer = document.querySelector('footer').getBoundingClientRect().bottom + window.scrollY;
   return {
-    overflow: de.scrollWidth - de.clientWidth,
-    header,
-    outside,
-    gaps,
-    hero,
-    taglineLines: tagline ? lines(tagline) : 1,
-    hoursLines: Math.max(1, ...hours),
-    containerShare: box(document.querySelector('main .w')).width / de.clientWidth,
+    overflow: de.scrollWidth - W,
+    cut, clash, feat, header, small, hero,
+    bigLines: Math.max(1, ...[...document.querySelectorAll('.big, .amt')].filter(shown).map(lines)),
+    stampRow: new Set([...document.querySelectorAll('.hang li')].filter(shown).map((e) => Math.round(box(e).top))).size,
+    containerShare: box(document.querySelector('main .w')).width / W,
     footerGap: Math.abs(footer - Math.max(window.innerHeight, de.scrollHeight)),
   };
 }
@@ -93,33 +101,116 @@ test.describe('responsive layout', () => {
   for (const w of WIDTHS) {
     test(`${w} px wide: every page`, async ({ page, problems }) => {
       await page.setViewportSize({ width: w, height: 900 });
-      for (const p of PAGES) {
+      for (const p of [...PAGES, { file: 'khong-co-trang-nay.html' }]) {
         await page.goto(p.file);
         await page.waitForLoadState('networkidle');
+        await page.evaluate(() => document.fonts.ready);
         const m = await page.evaluate(measure);
         const at = `${p.file} at ${w} px`;
         expect(m.overflow, `${at}: sideways overflow`).toBeLessThanOrEqual(0);
+        expect(m.cut, `${at}: text outside the window or cut off`).toEqual([]);
+        expect(m.clash, `${at}: things lie over each other`).toEqual([]);
         expect(m.header.burger, `${at}: menu button shown only up to ${TABLET} px`).toBe(w <= TABLET);
         expect(m.header.linesPerLink, `${at}: a header link wraps`).toBe(1);
         expect(m.header.rowSpread, `${at}: the header is not one row`).toBeLessThanOrEqual(8);
-        expect(m.header.clipped, `${at}: header items cut off`).toEqual([]);
-        expect(m.outside, `${at}: text over a stamp's inner line`).toEqual([]);
-        expect(m.gaps, `${at}: an empty slot in the menu's stamp sheet`).toEqual([]);
-        if (m.hero) expect(m.hero.stacked, `${at}: hero stacked only up to ${TABLET} px`).toBe(w <= TABLET);
-        if (w > 700) expect(m.taglineLines, `${at}: the second tagline breaks inside`).toBe(1);
-        expect(m.hoursLines, `${at}: opening hours wrap`).toBe(1);
+        expect(m.small, `${at}: too small to tap`).toEqual([]);
+        expect(m.bigLines, `${at}: hours, phone or a price wrap`).toBe(1);
+        if (m.hero) expect(m.hero, `${at}: hero`).toEqual({ stacked: w <= TABLET, row: w < 700, others: w >= 700 });
+        if (m.feat) expect(m.feat, `${at}: the seal stands right of the price, inside the panel`).toEqual({ beside: true, inside: true });
+        expect(m.stampRow, `${at}: the five stamps of a phone stand in one row`).toBe(m.hero && w < 700 ? 1 : 0);
         expect(m.footerGap, `${at}: the footer does not reach the bottom`).toBeLessThanOrEqual(1);
         // a wide monitor: the page grows with it instead of sitting small in the middle
         if (w >= 1920) expect(m.containerShare, `${at}: content too narrow for the screen`).toBeGreaterThanOrEqual(0.6);
       }
-      expect(problems).toEqual([]);
+      expect(problems.filter((x) => !x.includes('status of 404'))).toEqual([]);
     });
   }
 
-  test('1280 px keeps the design size (no zoom below 1600 px)', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
+  for (const [w, h] of [[568, 320], [667, 375], [844, 390], [932, 430]]) {
+    test(`a phone held sideways, ${w} x ${h}: name and way to the menu in the first screen or just below it`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const p of PAGES) {
+        await page.goto(p.file);
+        const m = await page.evaluate(measure);
+        expect(m.overflow, p.file).toBeLessThanOrEqual(0);
+        expect(m.cut, p.file).toEqual([]);
+        expect(m.clash, p.file).toEqual([]);
+        expect(m.small, p.file).toEqual([]);
+      }
+      await page.goto('index.html');
+      const name = await page.locator('h1 .chu').boundingBox();
+      expect(name.y + name.height).toBeLessThan(h);
+      // below 700 px the row of stamps (each leads to the menu) comes before the buttons
+      const way = await page.locator(w < 700 ? '.hang a' : '.hero .cta a').first().boundingBox();
+      expect(way.y).toBeLessThan(h);
+    });
+  }
+
+  for (const w of [320, 390, 768, 1100, 1440]) {
+    test(`other data (a loaf without artwork, two rows of hours, more links) at ${w} px: nothing cut, nothing over something else`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      for (const p of PAGES) {
+        await page.goto(FILLED + p.file);
+        await page.evaluate(() => document.fonts.ready);
+        const m = await page.evaluate(measure);
+        expect(m.overflow, p.file).toBeLessThanOrEqual(0);
+        expect(m.cut, p.file).toEqual([]);
+        expect(m.clash, p.file).toEqual([]);
+      }
+    });
+  }
+
+  test('the open menu at 320 and 768 px: the head stays where it was, every link, both languages and the directions fit under it', async ({ page }) => {
+    for (const [w, f] of [[320, 'index.html'], [320, 'en/index.html'], [768, 'thuc-don.html']]) {
+      await page.setViewportSize({ width: w, height: 568 });
+      await page.goto(f);
+      const tops = () => page.locator('.logo, .menu-btn').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+      const closed = await tops();
+      expect(Math.min(...closed)).toBeGreaterThanOrEqual(12);
+      await page.locator('.menu-btn').click();
+      expect(await tops()).toEqual(closed);
+      const btn = await page.locator('.menu-btn').boundingBox();
+      expect((await page.locator('#site-nav').boundingBox()).y).toBeGreaterThanOrEqual(btn.y + btn.height + 8);
+      const m = await page.evaluate(measure);
+      expect(m.overflow).toBeLessThanOrEqual(0);
+      expect(m.cut).toEqual([]);
+      expect(m.small).toEqual([]);
+    }
+  });
+
+  test('a 1280 px window at 200 % browser zoom: everything there, no scrolling sideways (WCAG 1.4.4; 320 px above covers 400 %, 1.4.10)', async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 900 });
+    for (const p of PAGES) {
+      await page.goto(p.file);
+      const m = await page.evaluate(measure);
+      expect(m.overflow, p.file).toBeLessThanOrEqual(0);
+      expect(m.cut, p.file).toEqual([]);
+    }
+  });
+
+  test('1440 px keeps the design size of the mock-up (no zoom below 1600 px, 1120 px of content)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('index.html');
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).zoom)).toBe('1');
-    expect(await page.locator('main .w').first().evaluate((e) => e.getBoundingClientRect().width)).toBe(1200);
+    expect(await page.locator('main .w').first().evaluate((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().width])).toEqual([120, 1200]);
+    // the places of the mock-up: name left, stamps right, the dark panel, the seal
+    const at = async (sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round); });
+    expect(await at('h1 .chu')).toEqual([160, 476]);
+    expect((await at('.o.feat .tem'))[1]).toBe(204);
+    expect((await at('.nen-thu'))[1]).toBe(54);
+  });
+
+  test('390 px keeps the places of the mock-up: name, five stamps, two buttons, the dark panel over the full width', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('index.html');
+    await page.evaluate(() => document.fonts.ready);
+    const box = (sel) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + window.scrollY, r.width].map(Math.round); });
+    expect(await box('h1 .chu')).toEqual([20, 80, 350]);
+    const near = ([, y], want) => expect(Math.abs(y - want)).toBeLessThanOrEqual(3);
+    near(await box('.hang'), 274); // measured on S1-ban-sua-trang-chu-ca-trang.png
+    near(await box('.cta'), 487);
+    const panel = await box('.o.feat');
+    expect([panel[0], panel[2]]).toEqual([0, 390]);
+    near(panel, 611);
   });
 });

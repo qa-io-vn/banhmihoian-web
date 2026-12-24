@@ -22,7 +22,7 @@ test.describe('header navigation', () => {
     await page.goto('ve-quan.html');
     await page.locator('a.logo').click();
     await expect(page).toHaveURL(atPage('index.html'));
-    await page.locator('footer').getByRole('link', { name: 'Tìm quán' }).click();
+    await page.locator('footer').getByRole('link', { name: 'Tìm tiệm' }).click();
     await expect(page).toHaveURL(atPage('tim-quan.html'));
     await page.goto('en/find-us.html');
     await page.locator('footer').getByRole('link', { name: 'Menu' }).click();

@@ -2,7 +2,7 @@
 // values per helper (not given / place-holder / place-holder inside a text / real value), decision table for known().
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { filled, text, textLang, tx, formatPrice, phoneDigits, mapsUrl, known, href, pageUrl, featured, PLACEHOLDER, esc, safeJson, nbsp } from '../../src/templates/lib.mjs';
+import { filled, text, textLang, tx, formatPrice, phoneDigits, mapsUrl, known, href, pageUrl, star, countWord, everyDay, madeIn, isLoafCat, keep, PLACEHOLDER, esc, safeJson, nbsp } from '../../src/templates/lib.mjs';
 import { siteUrlFrom, basePathOf } from '../../src/templates/data.mjs';
 
 const EMPTY_SHOP = { address: null, mapsLink: null, phone: null, zalo: null, facebook: null, parking: { vi: null, en: null }, legalName: null, hours: [], holidays: { vi: null, en: null }, ordering: { vi: null, en: null }, story: { vi: null, en: null } };
@@ -88,13 +88,47 @@ describe('known(): decision table of the blocks', () => {
       assert.deepEqual(Object.keys(k).filter((x) => k[x]).sort(), on.sort(), JSON.stringify(change));
     }
   });
-  test('a menu with dishes: menu known; featured only with featured dishes, at most three', () => {
-    const items = [1, 2, 3, 4].map((i) => ({ vi: `Món ${i}`, featured: true }));
+  test('a menu with dishes: menu known; the star is the first featured dish, or none', () => {
+    const items = [{ vi: 'Món 1' }, { vi: 'Món 2', featured: true }, { vi: 'Món 3', featured: true }];
     const menu = { categories: [{ id: 'a', vi: 'A', items }] };
     assert.equal(known(EMPTY_SHOP, menu).menu, true);
-    assert.equal(featured(menu).length, 3);
+    assert.equal(known(EMPTY_SHOP, menu).star, true);
+    assert.equal(star(menu).vi, 'Món 2');
     const plain = { categories: [{ id: 'a', vi: 'A', items: [{ vi: 'Món' }] }] };
-    assert.equal(known(EMPTY_SHOP, plain).featured, false);
+    assert.equal(known(EMPTY_SHOP, plain).star, false);
+    assert.equal(star(plain), null);
+  });
+});
+
+describe('sentences that follow the data', () => {
+  test('countWord(): words from zero to ten, figures above (boundary 10 / 11)', () => {
+    for (const [n, vi, en] of [[0, 'không', 'no'], [1, 'một', 'one'], [5, 'năm', 'five'], [10, 'mười', 'ten'], [11, '11', '11']]) {
+      assert.equal(countWord(n, 'vi'), vi);
+      assert.equal(countWord(n, 'en'), en);
+    }
+  });
+  test('everyDay(): only one row that covers all seven days may say "every day"', () => {
+    const row = (days) => ({ days, vi: 'x', en: 'x', open: '06:30', close: '16:00' });
+    assert.equal(everyDay({ hours: [row([0, 1, 2, 3, 4, 5, 6])] }), '06:30 – 16:00');
+    assert.equal(everyDay({ hours: [row([1, 2, 3, 4, 5, 6])] }), '');
+    assert.equal(everyDay({ hours: [row([1, 2, 3, 4, 5]), row([6, 0])] }), '');
+    assert.equal(everyDay({ hours: [] }), '');
+  });
+  test('madeIn(): the place name only from the address', () => {
+    assert.equal(madeIn({ address: { vi: '189A Marina, Khu đô thị Ecopark', en: null } }), 'Ecopark');
+    assert.equal(madeIn({ address: 'Số 1 Đường Thử' }), '');
+    assert.equal(madeIn({ address: null }), '');
+  });
+  test('isLoafCat(): a stamp or a list of ingredients makes a group of loaves; glasses and bare names do not', () => {
+    assert.equal(isLoafCat({ items: [{ vi: 'A' }, { vi: 'B', photo: 'pate' }] }), true);
+    assert.equal(isLoafCat({ items: [{ vi: 'A', ingredients: [{ vi: 'Pate' }] }] }), true);
+    assert.equal(isLoafCat({ items: [{ vi: 'A', photo: 'tra-quat' }] }), false);
+    assert.equal(isLoafCat({ items: [{ vi: 'A', ingredients: [] }] }), false);
+    assert.equal(isLoafCat({ items: [] }), false);
+  });
+  test('keep(): names of places and things are not torn apart at the end of a line', () => {
+    assert.equal(keep('Ecopark, Phụng Công, Hưng Yên'), 'Ecopark, Phụng&nbsp;Công, Hưng&nbsp;Yên');
+    assert.equal(keep('ớt chưng, sốt Hội An'), 'ớt&nbsp;chưng, sốt&nbsp;Hội&nbsp;An');
   });
 });
 

@@ -22,7 +22,7 @@ test.describe('every page loads cleanly', () => {
       expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(SITE_URL + p.file.replace(/(^|\/)index\.html$/, '$1'));
       await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
       await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
-      // the board's cream ground in the light theme
+      // cream paper in the light theme
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 238, 220)');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over, 'sideways overflow').toBeLessThanOrEqual(0);
@@ -60,8 +60,9 @@ test.describe('404 page', () => {
     expect(res.status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Không có trang này');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-    await expect(page.locator('main svg.mk')).toBeVisible();
-    await expect(page.locator('main svg.cau')).toBeVisible();
+    await expect(page.locator('header .hieu')).toBeVisible();
+    await expect(page.locator('main .page-h')).toBeVisible();
+    await expect(page.locator('main [lang="en"]').first()).toContainText('Page not found');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 238, 220)');
     expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Playfair Display/);
     expect(only404Document(problems)).toEqual([]);

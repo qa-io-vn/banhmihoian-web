@@ -4,11 +4,13 @@ import { readFile, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
-import { test, expect, PAGES, FILLED, SITE_URL, isPhone } from './fixtures.js';
+import { test, expect, PAGES, FILLED, SITE_URL, ANY_TOKEN, OTHER_NAMES, TAKEN_DRINK, isPhone } from './fixtures.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const htmlFiles = async (dir) => (await readdir(dir, { recursive: true })).map(String).filter((f) => f.endsWith('.html'));
+
+/** Text files of an output folder. */
+const textFiles = async (dir) => (await readdir(dir, { recursive: true })).map(String).filter((f) => /\.(html|css|js|svg|xml|txt)$/.test(f));
 
 test.describe('static checks on dist/ and dist-filled/', () => {
   test.beforeEach(({}, testInfo) => test.skip(isPhone(testInfo), 'file checks run once'));
@@ -52,36 +54,53 @@ test.describe('static checks on dist/ and dist-filled/', () => {
     });
   }
 
-  test('no trackers, analytics, outside fonts or CDNs in the source; the one web font is self-hosted with its licence', async () => {
+  test('no trackers, analytics, outside fonts or CDNs in the source; the two typefaces are self-hosted with their licences', async () => {
     const files = execFileSync('git', ['ls-files', 'src', 'scripts', 'data'], { cwd: root, encoding: 'utf8' }).split('\n').filter((f) => /\.(m?js|css|json|svg)$/.test(f));
     expect(files.length).toBeGreaterThan(10);
     for (const f of files) {
       const text = await readFile(path.join(root, f), 'utf8');
       expect(text, f).not.toMatch(/googletagmanager|google-analytics|gtag\(|fbq\(|facebook\.net|hotjar|clarity\.ms|fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com|cdnjs|@import/i);
+      if (f.endsWith('.svg')) expect(text, `${f}: a drawing must not carry a script or an outside link`).not.toMatch(/<script|<foreignObject|\son[a-z]+=|href=/i);
     }
     const css = await readFile(path.join(root, 'src', 'css', 'main.css'), 'utf8');
     const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1]);
-    expect(faces.length).toBe(3);
+    expect(faces.length).toBe(10);
     for (const f of faces) {
-      expect(f).toMatch(/font-family: 'Playfair Display'/);
-      for (const u of f.matchAll(/url\(([^)]*)\)/g)) expect(u[1]).toMatch(/^"fonts\/playfair-display-[a-z-]+-700-normal\.woff2"$/);
+      expect(f).toMatch(/font-family: '(Playfair Display|Be Vietnam Pro|So)'/);
+      expect(f).toMatch(/font-display: swap/);
+      for (const u of f.matchAll(/url\(([^)]*)\)/g)) expect(u[1]).toMatch(/^"fonts\/(playfair-display-[a-z-]+-900|be-vietnam-pro-(latin|vietnamese)-[468]00)-normal\.woff2"$/);
     }
-    expect(await readFile(path.join(root, 'src', 'fonts', 'OFL.txt'), 'utf8')).toMatch(/SIL Open Font License, Version 1\.1/);
+    for (const l of ['OFL.txt', 'OFL-BeVietnamPro.txt']) {
+      const text = await readFile(path.join(root, 'src', 'fonts', l), 'utf8');
+      expect(text, l).toMatch(/SIL Open Font License, Version 1\.1/);
+      expect(await readFile(path.join(root, 'dist', 'assets', 'fonts', l), 'utf8'), `${l} must travel with the fonts`).toBe(text);
+    }
   });
 
-  test('the bank QR never enters the site or the repository: the committed board copy stops before the payment panel', async () => {
+  test('no payment QR, no bank detail, no photo: the site and the repository hold drawings only', async () => {
     const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n');
-    expect(tracked.filter((f) => /qr/i.test(f) && !/no-qr/.test(f))).toEqual([]);
-    const { width, height } = await sharp(path.join(root, 'design', 'menu-board-no-qr.jpg')).metadata();
-    expect(width).toBeLessThanOrEqual(2000); // the 2560 px board's payment panel (QR) starts at x = 2020
-    expect(height).toBe(1184);
+    expect(tracked.filter((f) => /qr|bank|ngan-hang|menu-board/i.test(f))).toEqual([]);
+    expect(tracked.filter((f) => /\.(jpe?g|heic|avif|psd|pdf)$/i.test(f))).toEqual([]);
     const built = (await readdir(path.join(root, 'dist'), { recursive: true })).map(String);
-    expect(built.filter((f) => /qr|board/i.test(f))).toEqual([]);
-    for (const f of built.filter((x) => x.endsWith('.webp'))) {
-      const m = await sharp(path.join(root, 'dist', f)).metadata();
-      expect(m.width, f).toBe(560);
-    }
+    expect(built.filter((f) => /qr|board|photos/i.test(f))).toEqual([]);
+    for (const f of await textFiles(path.join(root, 'dist'))) expect(await readFile(path.join(root, 'dist', f), 'utf8'), f).not.toMatch(/số tài khoản|account (number|no\b)|\bSTK\b|vietqr|napas/i);
   });
+
+  for (const out of ['dist', 'dist-filled', 'dist-empty']) {
+    test(`${out}: no place-holder, no registered or foreign name in any file, drawings and scripts included`, async () => {
+      const files = await textFiles(path.join(root, out));
+      expect(files.length).toBeGreaterThan(12);
+      for (const f of files) {
+        const text = (await readFile(path.join(root, out, f), 'utf8')).normalize('NFC');
+        expect(text.match(/\.(js|css)$/.test(f) ? /\[\p{Lu}{2,}[\p{Lu}\d\s.…]*\]/gu : ANY_TOKEN), `${out}/${f}`).toBeNull(); // [0] is code in a script
+        expect(text, `${out}/${f}: the registered name`).not.toMatch(TAKEN_DRINK);
+        for (const name of OTHER_NAMES) expect(text.toLowerCase().includes(name), `${out}/${f}: another business's name`).toBe(false);
+        expect(text, `${out}/${f}: a local path or a note to ourselves`).not.toMatch(/[A-Z]:[\\/]Working|\bTODO\b|FIXME/);
+      }
+      const all = (await readdir(path.join(root, out), { recursive: true })).map((f) => String(f).toLowerCase());
+      for (const name of OTHER_NAMES) expect(all.filter((f) => f.includes(name.replace(/ /g, '-')))).toEqual([]);
+    });
+  }
 
   test('no secrets, keys or tokens in tracked files or in the output', async () => {
     const patterns = [
