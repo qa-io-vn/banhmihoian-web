@@ -121,7 +121,7 @@ export const S = {
     why: 'Once wrapped, every loaf looks the same. So each kind gets its own stamp.',
     steps: ['Wrapped.', 'Stamped.', 'Dated.', 'Yours.'],
     loavesAlt: 'Five wrapped loaves, each with its own stamp',
-    bridge: 'A picture in the span: it is in the loaf.',
+    bridge: 'A span with a picture is in the loaf.',
     bridgeAlt: 'A bridge of eight spans: pork, chicken, pork roll, pate, herbs, pickled slaw, chili jam, Hoi An sauce',
     tax: 'Prices include tax.',
     findTitle: 'Find us',

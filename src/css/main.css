@@ -221,6 +221,10 @@ main > .s:last-child { padding-bottom: 66px; }
 /* narrow phones: price and seal still stand side by side */
 @media (max-width: 389px) {
   .o.feat .price { font-size: 27px; }
+  .row h3 { font-size: 24px; padding-right: 94px; }
+}
+@media (max-width: 359px) {
+  .row h3 { font-size: 22px; padding-right: 86px; }
 }
 @media (max-width: 379px) {
   .o.feat { grid-template-columns: 116px minmax(0, 1fr); gap: 16px; }
@@ -239,7 +243,7 @@ main > .s:last-child { padding-bottom: 66px; }
   .hang .price { font-size: 11px; }
   .page-h h1 { font-size: 42px; }
   .row { grid-template-columns: 76px minmax(0, 1fr) auto; column-gap: 14px; }
-  .row h3 { font-size: 24px; padding-right: 90px; }
+  .row h3 { font-size: 22px; padding-right: 86px; }
   [lang='en'] .row h3 { font-size: 20px; padding-right: 84px; }
   .row .price { font-size: 19px; }
   .ly h3 { font-size: 19px; }
