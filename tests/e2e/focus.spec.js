@@ -69,7 +69,11 @@ for (const scheme of ['light', 'dark']) {
     test.use({ colorScheme: scheme });
     for (const file of ['index.html', 'thuc-don.html', 've-quan.html', 'tim-quan.html', 'en/index.html', 'en/menu.html']) {
       test(`${file}: every stop has a ring that is painted and has 3:1 against its ground`, async ({ page }) => {
+        // The Tab key scrolls the page smoothly to the next stop. On a slow machine that was still going on (2 to 6 px) when the
+        // picture was taken, so the ring was looked for beside the place where it is. Without the movement the place is exact.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(file);
+        expect(await page.evaluate((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, scheme), 'the theme under test').toBe(true);
         const all = await stops(page);
         expect(all.length, 'stops visited').toBeGreaterThanOrEqual(10);
         const bad = all.filter((s) => !s.painted || s.ratio < 3).map((s) => `${s.name}: ${s.note || `${s.ratio.toFixed(2)}:1${s.painted ? '' : ', the ring is not painted'}`}`);
