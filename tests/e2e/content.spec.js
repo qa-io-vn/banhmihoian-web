@@ -87,7 +87,7 @@ test.describe('nothing made up on any page (committed data)', () => {
     ['Đặc Biệt', 'House Special', '45.000đ'],
     ['Hội An', 'Hoi An Classic Bread', '35.000đ'],
     ['Gà Nướng', 'Grilled Chicken Bread', '35.000đ'],
-    ['Pate Chả', 'Pate & Pork Roll Bread', '25.000đ'],
+    ['Pate Chả', 'Pate & Pork Roll Bread', '30.000đ'],
     ['Pate', 'Pate Bread', '20.000đ'],
   ];
   const DRINKS = [['Nước Thảo Mộc', 'Hoi An Herbal Drink'], ['Trà Quất', 'Kumquat Tea'], ['Sữa Đậu Nành', 'Soy Milk'], ['Trà Chanh', 'Lime Iced Tea']];

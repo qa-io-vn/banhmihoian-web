@@ -45,7 +45,7 @@
           ]
         },
         {
-          "vi": "Pate Chả", "en": "Pate & Pork Roll Bread", "price": 25000, "photo": "pate-cha",
+          "vi": "Pate Chả", "en": "Pate & Pork Roll Bread", "price": 30000, "photo": "pate-cha",
           "ingredients": [
             { "vi": "Chả", "en": "Pork roll", "main": true },
             { "vi": "Pate", "en": "Pate" },
