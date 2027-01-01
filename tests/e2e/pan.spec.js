@@ -433,6 +433,34 @@ for (const file of HOMES) {
   }
 }
 
+/** What the legends say, and for every row a spot in the middle of that part of the map, in the units of the map. */
+const PARTS = {
+  vn: { 'Miền Bắc|North': [383, 130], 'Miền Trung|Central': [577, 602], 'Miền Nam|South': [488, 726] },
+  ep: { 'Khu có ba quán|Our three shops': [404, 599], 'Hồ Thiên Nga|Swan Lake': [486, 324], 'West Bay|West Bay': [301, 694], 'Aqua Bay|Aqua Bay': [771, 331], 'Sân bóng Edison|Edison football pitch': [942, 635], 'Trường Edison|Edison School': [870, 749] },
+};
+for (const [n, file] of HOMES.entries()) {
+  test(`every row of a legend has the colour of the part of the map that it names (${file})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(file);
+    for (const side of ['vn', 'ep']) {
+      await page.click(`[data-mat="${side}"]`);
+      const want = Object.entries(PARTS[side]).map(([words, spot]) => [words.split('|')[n], spot]);
+      const { rows, painted } = await page.locator(`.pan-mat.${side}`).evaluate(async (e, { spots, left }) => {
+        const map = e.querySelector('.pan-bd');
+        await map.decode();
+        const c = Object.assign(document.createElement('canvas'), { width: 1660, height: 1480 }); // one point for one unit
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(map, 0, 0, c.width, c.height);
+        return {
+          rows: [...e.querySelectorAll('.pan-cg li')].filter((li) => !li.querySelector('.m-ghim')).map((li) => [li.textContent, getComputedStyle(li.querySelector('i')).backgroundColor]), // the pin is not a part of the map
+          painted: spots.map(([x, y]) => `rgb(${[...g.getImageData(x + left, y + 40, 1, 1).data].slice(0, 3).join(', ')})`),
+        };
+      }, { spots: want.map(([, spot]) => spot), left: side === 'ep' ? 420 : 210 });
+      expect(rows, side).toEqual(want.map(([words], i) => [words, painted[i]]));
+    }
+  });
+}
+
 test('on paper: the colours of the legend are printed, the stamp is not cut by the end of a page, no buttons', async ({ page }) => {
   await page.goto('index.html');
   await page.emulateMedia({ media: 'print' });
