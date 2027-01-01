@@ -11,28 +11,25 @@ const pic = (lang, file) => asset(lang, `hinh/pan/${file}`);
 const vi = (lang) => (lang === 'en' ? ' lang="vi"' : '');
 
 /** A drop-shaped pin. Its tip is the 0,0 of the drawing (the place on the map); its round head of radius r sits at HEAD. */
-const HEAD = { vn: [0, -104], xoday: [34, -112], oola: [-104, 22], banhmi: [-78, -92] };
+const HEAD = { vn: [0, -104], xoday: [0, -112], oola: [96, -58], banhmi: [36, -106] };
 function pin(lang, place, shop) {
   const own = shop === OWN;
   const [dx, dy] = HEAD[place];
-  const r = place === 'vn' ? 60 : own ? 56 : 46;
+  const r = place === 'vn' ? 60 : own ? 64 : 54;
   const half = Math.acos(r / Math.hypot(dx, dy)); // the two straight sides touch the head at this angle from the line to the tip
   const toTip = Math.atan2(-dy, -dx);
   const at = (side) => [dx + r * Math.cos(toTip + side * half), dy + r * Math.sin(toTip + side * half)].map(Math.round).join(' ');
   return `<span class="pan-ghim g-${place}${own ? ' minh' : ''}"><svg viewBox="-180 -180 360 360" aria-hidden="true" focusable="false"><ellipse rx="${Math.round(r * 0.36)}" ry="${Math.round(r * 0.15)}"/><path d="M0 0L${at(1)}A${r} ${r} 0 1 1 ${at(-1)}Z"/></svg><img class="l-${shop}" src="${pic(lang, `logo-${shop}.webp`)}" alt="" width="132" height="132" loading="lazy" decoding="async"></span>`;
 }
 
-/** The dotted line from Pan's finger to the place, in tenths of the card's em. map: where the 0,0 of the map lies on the card (frame included) and its scale; from: the finger; to: the place. */
+/** The dotted line from Pan's finger to the place, in tenths of the card's em. map: where the 0,0 of the map lies on the card (frame included) and its scale; from: the finger; to: the place; bend: the point that the curve leans to. */
 export const CARD = {
-  wide: { w: 700, h: 500, vn: { map: [77, 23, 0.452], from: [155.2, 233.3], to: [444, 192] }, ep: { map: [69, 33, 0.43], from: [211, 310.2], to: [428, 842] } },
-  narrow: { w: 350, h: 498, vn: { map: [13, 20, 0.312], from: [134.9, 366.6], to: [444, 192] }, ep: { map: [13, 20, 0.312], from: [134.9, 366.6], to: [470, 968] } },
+  wide: { w: 700, h: 500, vn: { map: [77, 23, 0.452], from: [155.2, 233.3], to: [444, 192], bend: [161.2, 151.5] }, ep: { map: [196, 11, 0.455], from: [211, 310.2], to: [362, 674], bend: [285, 300] } },
+  narrow: { w: 350, h: 498, vn: { map: [13, 20, 0.312], from: [134.9, 366.6], to: [444, 192], bend: [16.9, 203.3] }, ep: { map: [13, 20, 0.312], from: [134.9, 366.6], to: [362, 674], bend: [92, 300] } },
 };
 function curve(card, side) {
-  const { map: [x, y, k], from: f, to } = CARD[card][side];
+  const { map: [x, y, k], from: f, to, bend } = CARD[card][side];
   const t = [x + to[0] * k, y + to[1] * k];
-  const mid = (f[1] + t[1]) / 2;
-  const wide = card === 'wide';
-  const bend = side === 'vn' ? [Math.min(f[0], t[0]) + (wide ? 6 : -118), mid - 20] : wide ? [f[0] + 34, t[1] - 22] : [Math.min(f[0], t[0]) - 4, mid];
   // only the part between a and b is drawn: it starts just off the finger and ends just short of the place
   const d = Math.hypot(t[0] - f[0], t[1] - f[1]);
   const a = Math.min(0.3, 12 / d);
@@ -52,9 +49,9 @@ const line = (card) => `<svg class="pan-net ${card}" viewBox="0 0 ${CARD[card].w
 const SIZES = sizes(355, '(min-width: 768px) min(372px, 43.8vw - 35px), (min-width: 480px) 228px, 190px');
 const pan = (lang, pose, alt) => `<img class="p-${pose}" src="${pic(lang, `pan-${pose}-380.webp`)}" srcset="${[380, 570, 760].map((w) => `${pic(lang, `pan-${pose}-${w}.webp`)} ${w}w`).join(', ')}" sizes="${SIZES}" alt="${esc(alt)}" width="940" height="960" loading="lazy" decoding="async">`;
 
-/** One side of the stamp: the map, what stands on it, and the legend [[key of the colour, words, in Vietnamese on every page]]. */
+/** One side of the stamp: the map, what stands on it, and the legend [[key of the colour, words]]. */
 function side(lang, name, { map, alt, title, on, legend, more = '' }) {
-  const keys = legend.map(([key, words, always]) => `<li><i class="m-${key}"></i><span${always ? vi(lang) : ''}>${esc(words)}</span></li>`).join('');
+  const keys = legend.map(([key, words]) => `<li><i class="m-${key}"></i><span>${esc(words)}</span></li>`).join('');
   return `<div class="pan-mat ${name}"><div class="pan-o"><img class="pan-bd" src="${pic(lang, map)}" alt="${esc(alt)}" width="1660" height="1480" loading="lazy" decoding="async">${on}</div><div class="pan-cg"><b>${esc(title)}</b><ul>${keys}</ul></div>${more}</div>`;
 }
 
@@ -75,8 +72,8 @@ export function panBlock(lang) {
       ${side(lang, 'ep', {
         map: 'ban-do-ecopark.svg', alt: t.epAlt, title: 'Ecopark',
         on: SHOPS.map(([key]) => pin(lang, key, key)).join(''), // the shop itself is the last one: its pin lies on top
-        legend: [['k5', t.zones.shops], ['k4', t.zones.lake], ['k2', t.zones.island], ['k3', t.zones.east], ['k1', 'Vườn Tùng, Vườn Mai', true]],
-        more: `<a class="pan-nguon" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap<span class="sr-only"> ${S[lang].opensNewTab}</span></a>`,
+        legend: [['k5', t.zones.shops], ['nuoc', t.zones.lake], ['k4', 'West Bay'], ['v2', 'Aqua Bay'], ['k1', t.zones.pitch], ['v3', t.zones.school]],
+        more: `<a class="pan-nguon" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"><span>© OpenStreetMap</span><span class="sr-only"> ${S[lang].opensNewTab}</span></a>`,
       })}
     </div></div>
     ${line('wide')}${line('narrow')}

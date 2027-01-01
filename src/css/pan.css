@@ -8,7 +8,7 @@
 .pan {
   --pan-giay: #fffbf3; --pan-vien: #3b2215; --pan-bien: #f7eedc; --pan-dat: #efe0c4;
   --pan-v1: #e0a62e; --pan-v2: #f0cf86; --pan-v3: #c98b62;
-  --pan-k1: #cdb98a; --pan-k2: #f0cf86; --pan-k3: #e3d3a8; --pan-k4: #e0a62e; --pan-k5: #a8432f;
+  --pan-k1: #cdb98a; --pan-k4: #e0a62e; --pan-k5: #a8432f;
   --w: min(100vw - 2 * var(--le), 26.25rem);
   position: relative; padding: 3.25rem 0 2.75rem; overflow: clip; font-size: 1rem;
 }
@@ -39,19 +39,21 @@
 .pan-o { position: absolute; inset: var(--khung); overflow: hidden; background: var(--pan-bien); }
 .ep .pan-o { background: var(--pan-dat); }
 .pan-bd { position: absolute; left: calc(var(--x) - 210 * var(--k)); top: calc(var(--y) - 40 * var(--k)); width: calc(1660 * var(--k)); height: calc(1480 * var(--k)); }
+.ep .pan-bd { left: calc(var(--x) - 420 * var(--k)); } /* drawn close, with more land on the left, under Pan */
 
 /* pins: --gx --gy the place, --dx --dy from there to the middle of the head, --gr its radius */
-.pan-ghim { position: absolute; left: calc(var(--x) + var(--gx) * var(--k)); top: calc(var(--y) + var(--gy) * var(--k)); width: 0; height: 0; --gr: 46; }
-.pan-ghim.minh { --gr: 56; }
+.pan-ghim { position: absolute; left: calc(var(--x) + var(--gx) * var(--k)); top: calc(var(--y) + var(--gy) * var(--k)); width: 0; height: 0; --gr: 54; }
+.pan-ghim.minh { --gr: 64; }
 .g-vn { --gx: 446; --gy: 183; --dx: 0; --dy: -104; }
 .g-vn.minh { --gr: 60; }
-.g-xoday { --gx: 703; --gy: 814; --dx: 34; --dy: -112; }
-.g-oola { --gx: 581; --gy: 877; --dx: -104; --dy: 22; }
-.g-banhmi { --gx: 573; --gy: 828; --dx: -78; --dy: -92; }
+.g-xoday { --gx: 801; --gy: 624; --dx: 0; --dy: -112; }
+.g-oola { --gx: 389; --gy: 838; --dx: 96; --dy: -58; }
+.g-banhmi { --gx: 362; --gy: 674; --dx: 36; --dy: -106; }
 .pan-ghim svg { position: absolute; left: calc(-180 * var(--k)); top: calc(-180 * var(--k)); width: calc(360 * var(--k)); height: calc(360 * var(--k)); }
 .pan-ghim ellipse { fill: var(--pan-vien); opacity: .3; }
 .pan-ghim path { fill: var(--pan-giay); stroke: var(--pan-vien); stroke-width: 7; stroke-linejoin: round; }
-.pan-ghim.minh path { fill: var(--pan-k5); }
+.vn .minh path { fill: var(--pan-k5); }
+.ep .minh path { fill: var(--pan-v2); } /* gold: it stands on the red quarter */
 .pan-ghim img { position: absolute; left: calc((var(--dx) - .8 * var(--gr)) * var(--k)); top: calc((var(--dy) - .8 * var(--gr)) * var(--k)); width: calc(1.6 * var(--gr) * var(--k)); height: calc(1.6 * var(--gr) * var(--k)); border-radius: 50%; background: var(--pan-giay); object-fit: contain; }
 .pan-ghim .l-xoday { padding: calc(.18 * var(--gr) * var(--k)); }
 
@@ -69,10 +71,11 @@
 .pan-cg i { flex: none; width: 1.3em; height: 1em; border: 2px solid var(--pan-vien); border-radius: .3em; }
 .pan-cg .m-ghim { width: .9em; height: .9em; margin: 0 .2em .15em; border-radius: 50% 50% 50% 0; background: var(--pan-k5); transform: rotate(-45deg); }
 .m-v1 { background: var(--pan-v1); } .m-v2 { background: var(--pan-v2); } .m-v3 { background: var(--pan-v3); }
-.m-k1 { background: var(--pan-k1); } .m-k2 { background: var(--pan-k2); } .m-k3 { background: var(--pan-k3); } .m-k4 { background: var(--pan-k4); } .m-k5 { background: var(--pan-k5); }
+.m-nuoc { background: var(--pan-bien); } .m-k1 { background: var(--pan-k1); } .m-k4 { background: var(--pan-k4); } .m-k5 { background: var(--pan-k5); }
 
-/* who made the map of Ecopark: small words, but a finger-sized link (44 px) */
-.pan-nguon { position: absolute; right: calc(var(--khung) + .2rem); top: calc(var(--khung) + .1rem); z-index: 1; display: flex; align-items: center; height: 44px; margin-top: calc(.8rem - 22px); padding: 0 .5rem; font-size: min(.6875rem, 1.4em); line-height: 1; text-decoration: none; }
+/* who made the map of Ecopark: small words on a ground of their own (the span), but a finger-sized link (44 px) */
+.pan-nguon { position: absolute; right: calc(var(--khung) + .35rem); top: calc(var(--khung) + 1.05rem - 22px); z-index: 1; display: flex; align-items: center; height: 44px; padding: 0 .05rem; line-height: 1; text-decoration: none; }
+.pan-nguon span:first-child { padding: .3rem .45rem; background: var(--pan-giay); font-size: min(.6875rem, 1.4em); }
 .pan-nguon:hover { text-decoration: underline; }
 .pan-nguon:focus-visible { outline-offset: -3px; }
 
@@ -120,10 +123,11 @@
   .pan-san { width: 70em; height: 50em; margin: 2.5rem 0 0 calc((100% - 85em) / 2 + 15em); font-size: calc(var(--w) / 70); }
   .pan-mat { --r: .7em; --khung: 2em; }
   .pan-mat.vn { --k: .0452em; --x: 5.7em; --y: .3em; }
-  .pan-mat.ep { --k: .043em; --x: 4.9em; --y: 1.3em; }
+  .pan-mat.ep { --k: .0455em; --x: 17.6em; --y: -.9em; }
   .pan-dao b { font-size: min(max(.6875rem, 29 * var(--k)), 1.4em); }
-  .pan-cg { right: 2.4em; bottom: 2.4em; font-size: min(max(.75rem, 1.35em), 1.5em); }
-  .vn .pan-cg { top: 2.4em; bottom: auto; }
+  .pan-cg { right: 2.4em; top: 2.4em; bottom: auto; font-size: min(max(.75rem, 1.35em), 1.5em); }
+  .ep .pan-cg { font-size: min(max(.75rem, 1.35em), 1.4em); } /* six lines: with larger letters the legend would cover the pin under it */
+  .pan-nguon { top: auto; bottom: calc(var(--khung) + 1.05rem - 22px); }
   .pan-net.wide { display: block; }
   .pan-net.narrow { display: none; }
   .pan-nguoi { left: -14.8em; bottom: -2.2em; width: 37.2em; }

@@ -8,9 +8,11 @@ import { test, expect, PAGES, FILLED, EMPTY, shopTime, isPhone } from './fixture
 
 const HOMES = ['index.html', 'en/index.html'];
 const WORDS = {
-  'index.html': { stop: 'Dừng lật bản đồ', go: 'Cho bản đồ tự lật', vn: /^Bản đồ Việt Nam/, ep: /^Bản đồ Ecopark/ },
-  'en/index.html': { stop: 'Stop turning the map', go: 'Let the map turn by itself', vn: /^Map of Vietnam/, ep: /^Map of Ecopark/ },
+  'index.html': { stop: 'Dừng lật bản đồ', go: 'Cho bản đồ tự lật', vn: /^Bản đồ Việt Nam/, ep: 'Bản đồ khu có ba quán trong Ecopark: phía nam công viên hồ Thiên Nga, giữa West Bay và trường Edison' },
+  'en/index.html': { stop: 'Stop turning the map', go: 'Let the map turn by itself', vn: /^Map of Vietnam/, ep: 'Map of the part of Ecopark with the three shops: south of Swan Lake park, between West Bay and Edison School' },
 };
+/** Where the pins stand, in the units of the maps: the quarter of the shops in Việt Nam, each shop in Ecopark. */
+const PLACES = { vn: [446, 183], xoday: [801, 624], oola: [389, 838], banhmi: [362, 674] };
 const LONG = 55_000; // eleven turns, an odd number: a card that had gone on turning would show the other side
 
 test.beforeEach(({}, testInfo) => test.skip(isPhone(testInfo), 'opens its own windows; runs once, in the desktop project'));
@@ -291,7 +293,7 @@ for (const file of HOMES) {
 }
 
 /** What is wrong with the side that shows: a list of sentences, empty when all is well. Pan is measured by her pixels, not by her box. */
-async function faults() {
+async function faults(places) {
   const out = [];
   const pan = document.querySelector('.pan');
   const box = (e) => e.getBoundingClientRect();
@@ -299,6 +301,7 @@ async function faults() {
   const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   const inside = (a, b) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
   const W = document.documentElement.clientWidth;
+  const ep = pan.classList.contains('is-ep');
   if (document.documentElement.scrollWidth > W) out.push('the page scrolls sideways');
 
   // every line of every word: [{ text, element, rect }]
@@ -316,6 +319,41 @@ async function faults() {
   const legend = [...pan.querySelectorAll('.pan-cg')].find(on);
   const bubble = pan.querySelector('.pan-loi');
   if (!inside(box(legend), frame)) out.push('the legend leaves the frame');
+  const credit = pan.querySelector('.pan-nguon');
+  const ground = box(credit.firstElementChild);
+  if (ep) {
+    // the words "© OpenStreetMap" lie on the map: on paper of their own, which is not the whole of what a finger can hit
+    if (!inside(ground, frame)) out.push('the credit leaves the frame');
+    if (hit(ground, box(legend))) out.push('the credit over the legend');
+    if (getComputedStyle(credit.firstElementChild).backgroundColor !== 'rgb(255, 251, 243)' || getComputedStyle(credit).backgroundColor !== 'rgba(0, 0, 0, 0)') out.push('the credit has not its own small ground');
+    if (parseFloat(getComputedStyle(credit.firstElementChild).fontSize) < 11) out.push('the credit is too small to read');
+    if (box(credit).height < 44 || !inside(ground, box(credit))) out.push('the credit is too small for a finger');
+  }
+
+  // the pins: each tip on its place, each head (a circle; the logo in it is .8 of its width) whole and free
+  const map = box([...pan.querySelectorAll('.pan-bd')].find(on));
+  const pins = [...pan.querySelectorAll('.pan-ghim')].filter(on).map((e) => {
+    const name = e.classList[1].slice(2);
+    const drop = e.querySelector('path');
+    const tip = new DOMPoint(0, 0).matrixTransform(drop.getScreenCTM());
+    const logo = box(e.querySelector('img'));
+    const u = map.width / 1660;
+    if (Math.hypot(map.left + (places[name][0] + (ep ? 420 : 210)) * u - tip.x, map.top + (places[name][1] + 40) * u - tip.y) > 1) out.push(`the pin ${name} is not on its place`);
+    const own = e.classList.contains('minh');
+    if (getComputedStyle(drop).fill !== (!own ? 'rgb(255, 251, 243)' : ep ? 'rgb(240, 207, 134)' : 'rgb(168, 67, 47)')) out.push(`the pin ${name} has another colour`); // paper; this shop: gold on the red quarter, red on Việt Nam
+    return { name, own, drop, tip, x: logo.x + logo.width / 2, y: logo.y + logo.height / 2, r: logo.width / 1.6 };
+  });
+  if (pins.map((p) => p.name).join() !== (ep ? 'xoday,oola,banhmi' : 'vn')) out.push('a pin is missing');
+  for (const p of pins) {
+    if (!inside({ left: p.x - p.r, right: p.x + p.r, top: p.y - p.r, bottom: p.y + p.r }, frame)) out.push(`the head of the pin ${p.name} is cut`);
+    for (const [what, r] of [['the legend', box(legend)], ['the bubble', box(bubble)], ...(ep ? [['the credit', ground]] : [])]) {
+      if (Math.hypot(Math.max(r.left - p.x, p.x - r.right, 0), Math.max(r.top - p.y, p.y - r.bottom, 0)) < p.r + 1) out.push(`${what} over the head of the pin ${p.name}`);
+    }
+    for (const q of pins) for (let a = 0; q !== p && a < 360; a += 10) {
+      const at = new DOMPoint(p.x + p.r * Math.cos((a * Math.PI) / 180), p.y + p.r * Math.sin((a * Math.PI) / 180)).matrixTransform(q.drop.getScreenCTM().inverse());
+      if (q.drop.isPointInFill(at) || q.drop.isPointInStroke(at)) out.push(`the pin ${q.name} over the head of the pin ${p.name}`);
+    }
+  }
   for (const { text, e, rect } of words) {
     if (rect.left < 0 || rect.right > W) out.push(`"${text}" leaves the window`);
     const around = e.closest('button, .pan-cg, .pan-loi, .pan-o');
@@ -325,13 +363,14 @@ async function faults() {
   for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) if (words[i].e !== words[j].e && hit(words[i].rect, words[j].rect)) out.push(`"${words[i].text}" over "${words[j].text}"`);
 
   // nothing lies over a word or over the legend: pins, the bubble, the dotted line, Pan herself
-  const clear = [...words.filter((w) => !w.e.closest('.pan-loi')), { text: 'the legend', e: legend, rect: box(legend) }];
+  const clear = [...words.filter((w) => !w.e.closest('.pan-loi')), { text: 'the legend', rect: box(legend) }, ...(ep ? [{ text: 'the ground of the credit', rect: ground }] : [])];
   const cover = [...[...pan.querySelectorAll('.pan-ghim path')].filter(on).map((e) => ['a pin', box(e)]), ['the bubble', box(bubble)]];
   for (const [what, r] of cover) for (const w of clear) if (hit(r, w.rect)) out.push(`${what} over "${w.text}"`);
   const dots = [...pan.querySelectorAll('.pan-net g path')].find((e) => e.getClientRects().length);
   for (let s = 0; s <= dots.getTotalLength(); s += 2) {
     const p = dots.getPointAtLength(s).matrixTransform(dots.getScreenCTM());
     for (const w of clear) if (p.x > w.rect.left - 1 && p.x < w.rect.right + 1 && p.y > w.rect.top - 1 && p.y < w.rect.bottom + 1) out.push(`the dotted line over "${w.text}"`);
+    for (const q of pins) if (Math.hypot(p.x - q.x, p.y - q.y) < q.r) out.push(`the dotted line over the head of the pin ${q.name}`);
   }
   const img = [...pan.querySelectorAll('.pan-nguoi img')].find(on);
   await img.decode();
@@ -342,18 +381,30 @@ async function faults() {
   const { data } = g.getImageData(0, 0, c.width, c.height);
   const b = box(img);
   const over = new Set();
+  const right = img.matches('.p-phai'); // she points to the right, or up with the hand on the right
+  let finger = null;
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
     if (data[(y * c.width + x) * 4 + 3] < 128) continue;
     const px = b.left + ((x + 0.5) * b.width) / c.width;
     const py = b.top + ((y + 0.5) * b.height) / c.height;
     if (px < 0 || px > W) over.add('Pan leaves the window');
+    if (right ? !finger || px > finger.x : !finger && x > 0.75 * c.width) finger = { x: px, y: py };
+    for (const q of pins) if (Math.hypot(px - q.x, py - q.y) < q.r) over.add(`Pan over the head of the pin ${q.name}`);
     for (const w of [...clear, ...words]) if (px > w.rect.left && px < w.rect.right && py > w.rect.top && py < w.rect.bottom) over.add(`Pan over "${w.text}"`);
   }
   out.push(...over);
 
+  // the dotted line starts just off the finger (a tenth of Pan's width) and ends just short of the pin of this shop (some tenths of the card's em)
+  const [start, end] = [0, dots.getTotalLength()].map((s) => dots.getPointAtLength(s).matrixTransform(dots.getScreenCTM()));
+  const gap = (a, c) => Math.hypot(a.x - c.x, a.y - c.y);
+  const off = gap(start, finger) / b.width;
+  const short = gap(end, pins.find((p) => p.own).tip) / dots.getScreenCTM().a;
+  if (off < 0.02 || off > 0.1) out.push(`the dotted line starts ${off.toFixed(2)} of Pan's width from her finger`);
+  if (short < 8 || short > (ep ? 11 : 16)) out.push(`the dotted line ends ${short.toFixed(1)} from the pin of this shop`);
+
   // Hoàng Sa and Trường Sa
   const isles = [...pan.querySelectorAll('.pan-dao b')].filter(on);
-  if (!pan.classList.contains('is-ep')) {
+  if (!ep) {
     if (isles.map((e) => e.textContent).join() !== 'Hoàng Sa,Trường Sa') out.push('an archipelago is missing');
     for (const e of isles) if (parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.textContent}" is too small to read`);
   }
@@ -374,7 +425,7 @@ for (const file of HOMES) {
         await page.setViewportSize({ width, height: 900 });
         for (const side of ['vn', 'ep']) {
           await page.click(`[data-mat="${side}"]`);
-          bad.push(...(await page.evaluate(faults)).map((f) => `${width} px, ${side}: ${f}`));
+          bad.push(...(await page.evaluate(faults, PLACES)).map((f) => `${width} px, ${side}: ${f}`));
         }
       }
       expect(bad).toEqual([]);
@@ -386,7 +437,7 @@ test('on paper: the colours of the legend are printed, the stamp is not cut by t
   await page.goto('index.html');
   await page.emulateMedia({ media: 'print' });
   const keys = await page.locator('.pan-cg i').evaluateAll((els) => els.map((e) => getComputedStyle(e).printColorAdjust));
-  expect(keys).toEqual(Array(9).fill('exact')); // browsers leave backgrounds out unless told
+  expect(keys).toEqual(Array(10).fill('exact')); // browsers leave backgrounds out unless told
   expect(await page.locator('.pan-san').evaluate((e) => getComputedStyle(e).breakInside)).toBe('avoid');
   await expect(page.locator('.pan-nut')).toBeHidden();
 });

@@ -57,6 +57,24 @@ describe('words and pictures', () => {
   });
 });
 
+describe('the legends', () => {
+  const LEGENDS = {
+    vi: [['v1 Miền Bắc', 'v2 Miền Trung', 'v3 Miền Nam', 'ghim Tụi mình ở đây'], ['k5 Khu có ba quán', 'nuoc Hồ Thiên Nga', 'k4 West Bay', 'v2 Aqua Bay', 'k1 Sân bóng Edison', 'v3 Trường Edison']],
+    en: [['v1 North', 'v2 Central', 'v3 South', 'ghim We are here'], ['k5 Our three shops', 'nuoc Swan Lake', 'k4 West Bay', 'v2 Aqua Bay', 'k1 Edison football pitch', 'v3 Edison School']],
+  };
+  const legends = (lang) => panBlock(lang).match(/<div class="pan-cg">.*?<\/div>/g).map((l) => [...l.matchAll(/<i class="m-([a-z0-9]+)"><\/i><span>([^<]+)<\/span>/g)].map((m) => `${m[1]} ${m[2]}`));
+  for (const lang of ['vi', 'en']) test(`the rows of both, in order, with the key of their colour (${lang})`, () => assert.deepEqual(legends(lang), LEGENDS[lang]));
+  test('every colour is painted on its map, and no two rows have the same', () => {
+    for (const [i, file] of ['ban-do-viet-nam.svg', 'ban-do-ecopark.svg'].entries()) {
+      const svg = read(`src/hinh/pan/${file}`);
+      const keys = LEGENDS.vi[i].map((row) => row.split(' ')[0]).filter((k) => k !== 'ghim'); // the pin is not a part of the picture
+      const colours = keys.map((k) => new RegExp(`${new RegExp(`\\.m-${k} \\{ background: var\\((--[a-z0-9-]+)\\)`).exec(css)[1]}: (#[0-9a-f]{6});`).exec(css)[1]);
+      assert.equal(new Set(colours).size, keys.length, file);
+      for (const c of colours) assert.ok(svg.includes(`fill="${c}"`), `${file}: ${c}`);
+    }
+  });
+});
+
 describe('numbers that stand in two files', () => {
   const px = (rules, name) => Math.round(parseFloat(new RegExp(`--${name}: (-?[\\d.]*)em`).exec(rules)[1]) * 10000) / 1000; // em -> tenths of an em
   const rule = (selector, from = 0) => css.slice(css.indexOf(`${selector} {`, from)).split('}')[0];
@@ -69,6 +87,27 @@ describe('numbers that stand in two files', () => {
     assert.deepEqual(CARD.narrow.ep.map, CARD.narrow.vn.map);
     assert.deepEqual(map(rule('.pan-mat.vn', wide), frame), CARD.wide.vn.map);
     assert.deepEqual(map(rule('.pan-mat.ep', wide), frame), CARD.wide.ep.map);
+  });
+  test('the left and top edge of both pictures: their viewBox and pan.css', () => {
+    for (const [file, left, selector] of [['ban-do-viet-nam.svg', -210, '\n.pan-bd'], ['ban-do-ecopark.svg', -420, '.ep .pan-bd']]) {
+      assert.match(read(`src/hinh/pan/${file}`), new RegExp(`viewBox="${left} -40 1660 1480"`));
+      assert.ok(rule(selector).includes(`left: calc(var(--x) - ${-left} * var(--k))`), file);
+    }
+    assert.ok(rule('\n.pan-bd').includes('top: calc(var(--y) - 40 * var(--k))'));
+  });
+  test('the pins: the drop of pan.mjs is drawn around the head that pan.css gives to the logo, and the dotted line ends at the pin of this shop', () => {
+    const num = (r, name) => Number(new RegExp(`--${name}: (-?\\d+)`).exec(r)?.[1]);
+    const radius = { vn: num(rule('.g-vn.minh'), 'gr'), xoday: num(rule('.pan-ghim'), 'gr'), oola: num(rule('.pan-ghim'), 'gr'), banhmi: num(rule('.pan-ghim.minh'), 'gr') };
+    assert.deepEqual(radius, { vn: 60, xoday: 54, oola: 54, banhmi: 64 });
+    const pins = [...panBlock('vi').matchAll(/<span class="pan-ghim g-([a-z]+)[^>]*>.*?<path d="M0 0L(-?\d+) (-?\d+)A(\d+) \d+ 0 1 1 (-?\d+) (-?\d+)Z"/g)];
+    assert.deepEqual(pins.map((m) => m[1]), ['vn', 'xoday', 'oola', 'banhmi']);
+    for (const [, place, x1, y1, r, x2, y2] of pins) {
+      const at = rule(`.g-${place}`);
+      assert.equal(Number(r), radius[place], place);
+      for (const [x, y] of [[x1, y1], [x2, y2]]) assert.ok(Math.abs(Math.hypot(x - num(at, 'dx'), y - num(at, 'dy')) - r) < 1, `${place}: ${x} ${y}`);
+    }
+    const own = rule('.g-banhmi');
+    for (const card of ['wide', 'narrow']) assert.deepEqual(CARD[card].ep.to, [num(own, 'gx'), num(own, 'gy')], card);
   });
   test('the bar under the button fills in the time of one side', () => {
     const each = Number(/var EACH = (\d+);/.exec(read('src/js/pan.js'))[1]);
