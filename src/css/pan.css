@@ -29,13 +29,13 @@
 .is-ep .pan-lat { transform: rotateY(180deg); }
 .pan-mat {
   --r: .6em; --khung: 1.4em; --k: .0312em; --x: -.1em; --y: .6em; --ring: var(--pan-vien);
-  position: absolute; inset: 0; overflow: hidden; color: var(--pan-vien); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  position: absolute; inset: 0; z-index: 1; overflow: hidden; color: var(--pan-vien); -webkit-backface-visibility: hidden; backface-visibility: hidden;
   background: radial-gradient(var(--r), #0000 97%, var(--pan-giay)) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(var(--pan-giay) 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
 }
 .pan-mat::after { content: ''; position: absolute; inset: var(--khung); border: 3px solid var(--pan-vien); pointer-events: none; }
 .pan-mat.ep { transform: rotateY(180deg); }
 /* the side turned away is out of reach for the keyboard and for a screen reader too */
-.pan:not(.is-ep) .pan-mat.ep, .is-ep .pan-mat.vn { visibility: hidden; }
+.pan:not(.is-ep) .pan-mat.ep, .is-ep .pan-mat.vn { z-index: 0; visibility: hidden; }
 .pan-o { position: absolute; inset: var(--khung); overflow: hidden; background: var(--pan-bien); }
 .ep .pan-o { background: var(--pan-dat); }
 .pan-bd { position: absolute; left: calc(var(--x) - 210 * var(--k)); top: calc(var(--y) - 40 * var(--k)); width: calc(1660 * var(--k)); height: calc(1480 * var(--k)); }
@@ -144,22 +144,29 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pan-lat { transition: transform .8s cubic-bezier(.45, .05, .35, 1); }
-  .pan-mat { transition: visibility 0s .4s; }
+  .pan { --lat: .8s cubic-bezier(.45, .05, .35, 1); }
+  .pan-lat { transition: transform var(--lat); }
+  /* On the clock of the turn: both sides are there until it is over, so that one is in front at every moment, also when a turn is called
+     back; and the one on top changes when the card stands on its edge, for a browser that draws the backs too. */
+  .pan-mat { transition: visibility var(--lat), z-index var(--lat); }
   .pan-nguoi img { transition: opacity 0s .4s; }
   .is-lat .pan-nguoi { animation: pan-nhay .8s ease-in-out; }
   .is-lat.is-ep .pan-nguoi { animation-name: pan-nhay-ep; } /* the same under another name: that starts it again at every turn */
   .is-lat .pan-loi { animation: pan-loi .8s ease-in-out; }
   .is-lat.is-ep .pan-loi { animation-name: pan-loi-ep; }
   .is-lat .pan-net mask path { animation: pan-net .6s .65s ease-out both; }
+  .is-lat.is-ep .pan-net mask path { animation-name: pan-net-ep; }
   .is-chay .pan-nut [aria-pressed='true'] i { animation: pan-vach 5s linear; } /* 5 s as in pan.js */
   @keyframes pan-nhay { 50% { transform: translateY(-2.6em) rotate(-2.5deg); } }
   @keyframes pan-nhay-ep { 50% { transform: translateY(-2.6em) rotate(-2.5deg); } }
   @keyframes pan-loi { 50% { transform: scale(.88); } }
   @keyframes pan-loi-ep { 50% { transform: scale(.88); } }
   @keyframes pan-net { from { stroke-dashoffset: 1.1; } }
+  @keyframes pan-net-ep { from { stroke-dashoffset: 1.1; } }
   @keyframes pan-vach { to { transform: scaleX(1); } }
 }
 @media print {
   .pan-nut { display: none; }
+  .pan-san { break-inside: avoid; }
+  .pan-cg i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* without its colours the legend says nothing */
 }

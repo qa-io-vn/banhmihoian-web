@@ -6,8 +6,11 @@
   var block = document.querySelector('[data-pan]');
   if (!block) return;
   var EACH = 5000;
-  var SEEN = 0.4; // the share of the card that must be on the screen
+  var SEEN = 0.4; // the share of the card that must be on the screen ...
+  var FULL = 0.5; // ... or the share of the screen that it must fill: with large letters the card is taller than a phone held sideways
   var card = block.querySelector('.pan-the');
+  var vn = card.querySelector('.pan-mat.vn');
+  var ep = card.querySelector('.pan-mat.ep');
   var row = block.querySelector('.pan-nut');
   var sides = Array.prototype.slice.call(row.querySelectorAll('[data-mat]'));
   var pause = row.querySelector('.pan-dung');
@@ -19,6 +22,9 @@
 
   function show(side) {
     block.classList.toggle('is-ep', side === 'ep');
+    // both sides are drawn while the card turns, but the one that goes is out of reach at once
+    vn.inert = side !== 'vn';
+    ep.inert = side !== 'ep';
     sides.forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-mat') === side));
     });
@@ -68,10 +74,11 @@
       function (entries) {
         // the ratio too: some browsers say "intersecting" until the last pixel has left
         var last = entries[entries.length - 1];
-        seen = last.isIntersecting && last.intersectionRatio >= SEEN;
+        var high = last.rootBounds ? last.rootBounds.height : window.innerHeight;
+        seen = last.isIntersecting && (last.intersectionRatio >= SEEN || last.intersectionRect.height >= FULL * high);
         update();
       },
-      { threshold: SEEN },
+      { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, SEEN] },
     ).observe(card);
   }
   stop(stopped);

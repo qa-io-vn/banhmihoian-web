@@ -38,6 +38,15 @@ const page = (dist, f) => readFileSync(path.join(dist, f), 'utf8');
 const htmlFiles = (dist) => readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
 const links = (dist) => execFileSync(process.execPath, ['scripts/check-links.mjs', dist], { cwd: root, env: { ...process.env, SITE_URL: '' }, stdio: 'pipe' }).toString();
 const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
+/** The names of the two shops beside this one may stand in Pan's block only: not in a head, a menu, a foot, the search data, 404.html or any other file. */
+function neighboursOutsidePan(dist) {
+  return readdirSync(dist, { recursive: true }).map(String).filter((f) => /\.(html|css|js|svg|xml|txt)$/.test(f)).flatMap((f) => {
+    const html = f.endsWith('.html');
+    const text = page(dist, f).normalize('NFC').replace(/<section\b[^>]*\sdata-pan[\s>][\s\S]*?<\/section>/, '');
+    const found = (html ? /xô đây|xoday|oola/iu : /xô đây|oola ecopark/iu).exec(text); // the style sheet has classes like .g-oola
+    return found ? [f + ': ' + found[0]] : [];
+  });
+}
 const TAKEN_DRINK = new RegExp(`(?<!Nước )(?<!\\p{L})${JSON.parse(Buffer.from('WyJtw7N0Il0=', 'base64').toString('utf8'))[0]}([^\\p{L}]|$)`, 'iu');
 const ANY_TOKEN = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/u;
 
@@ -115,6 +124,9 @@ describe('the committed data (the real menu board, the Maps listing facts; Zalo,
       assert.doesNotMatch(html, /\bmẫu\b|sample|đang cập nhật|coming soon|kẹp ngay|nướng lại|nhân đầy|homemade|tự làm|Giá tham khảo/i, `${f}: filler or claim`);
     }
   });
+  test("the two shops beside this one are named in Pan's block and nowhere else, heads and other files included", () => {
+    assert.deepEqual(neighboursOutsidePan(r.dist), []);
+  });
   test('the structured data: address parts, telephone, hours, map, menu', () => {
     const ld = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(page(r.dist, 'index.html'))[1]);
     assert.equal(ld.name, 'Bánh Mì Hội An');
@@ -156,6 +168,9 @@ describe('the empty fixture (no menu, every fact empty)', () => {
       assert.doesNotMatch(html, /\bmẫu\b|sample|đang cập nhật|coming soon/i, `${f}: filler`);
     }
   });
+  test("the two shops beside this one are named in Pan's block and nowhere else, heads and other files included", () => {
+    assert.deepEqual(neighboursOutsidePan(r.dist), []);
+  });
   test('the "will be posted soon" line appears only on the menu and find-us pages', () => {
     for (const f of htmlFiles(r.dist)) {
       const has = /class="soon"/.test(page(r.dist, f));
@@ -191,6 +206,9 @@ describe('the filled fixture (synthetic facts)', () => {
     assert.match(home, /id="hours-data">\[\{"days":\[1,2,3,4,5\],"open":"06:00","close":"20:00"\}/);
     assert.match(home, /<p class="legal">Hộ kinh doanh Thử · /);
     assert.match(page(r.dist, 'thuc-don.html'), /<nav class="side"/);
+  });
+  test("the two shops beside this one are named in Pan's block and nowhere else, heads and other files included", () => {
+    assert.deepEqual(neighboursOutsidePan(r.dist), []);
   });
   test('the structured data gains address, phone, map, links, hours and menu', () => {
     const ld = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(page(r.dist, 'en/index.html'))[1]);

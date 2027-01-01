@@ -72,6 +72,25 @@ test.describe('turning', () => {
     expect(problems).toEqual([]);
   });
 
+  test('a phone held sideways with letters at 200 %: 40 % of the card never fits on the screen, so half a screen full of it is enough', async ({ page }) => {
+    await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await open(page);
+    /** Puts the top of the card at this share of the window's height. */
+    const top = (share) => page.locator('.pan-the').evaluate((e, s) => window.scrollBy({ top: e.getBoundingClientRect().top - s * window.innerHeight, behavior: 'instant' }), share);
+    expect(await page.locator('.pan-the').evaluate((e) => window.innerHeight / e.getBoundingClientRect().height)).toBeLessThan(0.4);
+    await top(0.75); // a quarter of the screen
+    await resting(page);
+    await look(page);
+    await turning(page);
+    await page.clock.runFor(5_000);
+    expect(await shown(page)).toBe('ep');
+    await top(0.75);
+    await resting(page);
+    await leave(page);
+    await resting(page);
+  });
+
   for (const file of HOMES) {
     test(`a side that is chosen stays; the button lets it turn again and stops it (${file})`, async ({ page }) => {
       const t = WORDS[file];
@@ -119,7 +138,7 @@ test.describe('turning', () => {
     await look(page);
     await page.click('[data-mat="ep"]');
     await page.click('.pan-dung'); // turning again, from Ecopark
-    await expect(link(page)).toBeVisible(); // half-way through the turn
+    await expect(link(page)).toBeVisible();
     await page.focus('[data-mat="vn"]');
     await page.keyboard.press('Shift+Tab');
     await expect(link(page)).toBeFocused();
@@ -134,6 +153,82 @@ test.describe('turning', () => {
     await page.clock.runFor(5_000);
     expect(await shown(page)).toBe('vn');
   });
+});
+
+/**
+ * Goes through a turn 10 ms at a time, the page's animations held still at each step, and writes down which side lies under the middle
+ * of the card ("nothing": only the red ground). Starts with a press on `first`; at `backAt` ms the other button is pressed.
+ */
+function filmTurn({ first, backAt }) {
+  const pan = document.querySelector('.pan');
+  const box = pan.querySelector('.pan-the').getBoundingClientRect();
+  const seen = [];
+  const reached = [];
+  const onTop = [];
+  const dotted = [];
+  const line = [...pan.querySelectorAll('.pan-net')].find((e) => getComputedStyle(e).display !== 'none').querySelectorAll('mask path');
+  const press = (side) => pan.querySelector(`[data-mat="${side}"]`).click();
+  const film = (until) => {
+    const moving = document.getAnimations().filter((a) => pan.contains(a.effect.target));
+    for (const a of moving) a.pause();
+    const from = new Map(moving.map((a) => [a, a.currentTime ?? 0]));
+    for (let ms = 0; ms <= until; ms += 10) {
+      for (const a of moving) a.currentTime = from.get(a) + ms;
+      // the licence link must not take the focus on a side that is going
+      const licence = pan.querySelector('.pan-nguon');
+      licence.focus({ preventScroll: true });
+      reached.push(document.activeElement === licence);
+      document.activeElement.blur();
+      // "inert" keeps the keyboard out, and the question below too: off for the moment of asking
+      const inert = [...pan.querySelectorAll('.pan-mat')].filter((e) => e.inert);
+      for (const e of inert) e.inert = false;
+      // the side itself, not what stands on it: Chromium finds the map even from behind, where it draws nothing
+      seen.push(document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2).find((e) => e.matches('.pan-mat'))?.classList[1] ?? 'nothing');
+      for (const e of inert) e.inert = true;
+      onTop.push([...pan.querySelectorAll('.pan-mat')].sort((a, b) => getComputedStyle(b).zIndex - getComputedStyle(a).zIndex)[0].classList[1]);
+      dotted.push([...line].some((e) => parseFloat(getComputedStyle(e).strokeDashoffset) < 1));
+    }
+  };
+  press(first);
+  film(backAt ?? 800);
+  const turnsBack = seen.length;
+  if (backAt) {
+    press(first === 'ep' ? 'vn' : 'ep');
+    film(800);
+  }
+  for (const a of document.getAnimations()) if (pan.contains(a.effect.target)) a.finish();
+  const state = [...pan.querySelectorAll('.pan-mat')].map((e) => getComputedStyle(e).visibility);
+  return { seen, onTop, dotted, reached, turnsBack, state };
+}
+
+test.describe('the turn itself', () => {
+  for (const width of [390, 1280]) {
+    test(`a side of the stamp is in front of the visitor at every moment, also when the turn is called back (${width} px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      await look(page);
+      let front = 'vn';
+      for (const backAt of [null, null, 100, 300, 340, 400, 600, 790]) {
+        const first = front === 'vn' ? 'ep' : 'vn';
+        const { seen, onTop, dotted, reached, turnsBack, state } = await page.evaluate(filmTurn, { first, backAt });
+        const name = `${front} to ${first}${backAt ? `, called back at ${backAt} ms` : ''}`;
+        expect(seen.length, name).toBeGreaterThan(80);
+        expect(seen.filter((s) => s === 'nothing').length, `${name}: moments without a stamp`).toBe(0);
+        if (!backAt) {
+          expect(seen.filter((s, i) => s !== seen[i - 1]), name).toEqual([front, first]); // one change, no flicker
+          expect(onTop, `${name}: the same side is on top, for a browser that draws backs too`).toEqual(seen);
+        }
+        for (const way of [dotted.slice(0, turnsBack), dotted.slice(turnsBack)]) expect(way.slice(0, 65).some(Boolean), `${name}: the dotted line waits for the map`).toBe(false);
+        const last = backAt ? front : first;
+        expect(seen.at(-1), name).toBe(last);
+        // the licence link is there for the keyboard as soon as Ecopark begins to come (10 ms), and gone as soon as it is sent away (0 ms)
+        expect(reached.slice(first === 'ep' ? 1 : 0, turnsBack).every((r) => r === (first === 'ep')), `${name}: the link`).toBe(true);
+        expect(reached.slice(turnsBack).every((r) => r === (last === 'ep')), `${name}: the link, on the way back`).toBe(true);
+        expect(state, `${name}: the side turned away is hidden in the end`).toEqual(last === 'ep' ? ['hidden', 'visible'] : ['visible', 'hidden']);
+        front = last;
+      }
+    });
+  }
 });
 
 test.describe('less motion, no script', () => {
@@ -286,6 +381,15 @@ for (const file of HOMES) {
     });
   }
 }
+
+test('on paper: the colours of the legend are printed, the stamp is not cut by the end of a page, no buttons', async ({ page }) => {
+  await page.goto('index.html');
+  await page.emulateMedia({ media: 'print' });
+  const keys = await page.locator('.pan-cg i').evaluateAll((els) => els.map((e) => getComputedStyle(e).printColorAdjust));
+  expect(keys).toEqual(Array(9).fill('exact')); // browsers leave backgrounds out unless told
+  expect(await page.locator('.pan-san').evaluate((e) => getComputedStyle(e).breakInside)).toBe('avoid');
+  await expect(page.locator('.pan-nut')).toBeHidden();
+});
 
 test('a phone that reads the whole block asks for one pose of Pan, and for less than 120 kB in all', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });

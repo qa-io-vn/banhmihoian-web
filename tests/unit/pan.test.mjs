@@ -33,11 +33,7 @@ describe('where the block stands', () => {
   for (const [name, address, want] of table) test(`${name}: ${want ? 'the map' : 'no map'}`, () => {
     for (const lang of ['vi', 'en']) assert.equal(render('home', lang, address).includes('data-pan'), want, lang);
   });
-  test('the names of the two other shops stand in the block and on no other page', () => {
-    for (const p of PAGE_LIST) {
-      const html = render(p.key, p.lang).replace(/<section class="pan [\s\S]*?<\/section>/, '');
-      for (const [key, name] of SHOPS) if (key !== 'banhmi') assert.equal(html.includes(name), false, `${p.file}: ${name}`);
-    }
+  test('the three shops, in the order of the list (that the two other names stand nowhere else: build.test.mjs)', () => {
     assert.deepEqual(SHOPS.map(([, name]) => name), ['Xô Đây', 'Oola Ecopark', 'Bánh Mì Hội An']);
   });
 });
