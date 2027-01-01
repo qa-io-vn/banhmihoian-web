@@ -55,7 +55,7 @@ test.describe('pictures', () => {
   for (const [name, options] of [['320 px, 2x', { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2 }], ['390 px, 3x', PHONE], ['768 px, 2x', { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 2 }], ['1440 px, 1x', { viewport: { width: 1440, height: 900 } }], ['1920 px, 1x', { viewport: { width: 1920, height: 1080 } }], ['3840 px, 1x', { viewport: { width: 3840, height: 2160 } }]]) {
     test(`${name}: every drawing is sharp, keeps its shape and reserves its place`, async ({ browser, baseURL }) => {
       for (const file of ['index.html', 'en/menu.html', 've-quan.html']) {
-        const { ctx, page } = await visit(browser, baseURL, file, options);
+        const { ctx, page } = await visit(browser, baseURL, file, { ...options, reducedMotion: 'reduce' }); // Pan's card must not turn while its map is measured
         for (const img of await page.locator('img').all()) {
           if (!(await img.isVisible())) continue;
           await img.scrollIntoViewIfNeeded();

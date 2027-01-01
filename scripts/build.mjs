@@ -36,7 +36,7 @@ pages.push(['404.html', layout(d, { key: 'notfound', lang: 'vi', file: '404.html
 const used = new Set();
 for (const [file, html] of pages) {
   await writeFile(path.join(dist, file), html);
-  for (const m of html.matchAll(/assets\/((?:hinh|logo)\/[a-z0-9-]+\.(?:webp|svg))/g)) used.add(m[1]);
+  for (const m of html.matchAll(/assets\/((?:hinh|logo)\/(?:pan\/)?[a-z0-9-]+\.(?:webp|svg))/g)) used.add(m[1]);
 }
 
 // assets: only the drawings a page uses and the fonts the stylesheet names (the link check refuses orphans)
@@ -46,6 +46,7 @@ for (const m of css.matchAll(/url\("fonts\/([a-z0-9-]+\.woff2)"\)/g)) await cp(p
 for (const f of await readdir(path.join(ROOT, 'src', 'fonts'))) if (/^OFL.*\.txt$/.test(f)) await cp(path.join(ROOT, 'src', 'fonts', f), path.join(dist, 'assets', 'fonts', f));
 await writeFile(path.join(dist, 'assets', 'main.css'), themeCss + css);
 await cp(path.join(ROOT, 'src', 'js', 'site.js'), path.join(dist, 'assets', 'site.js'));
+if (pages.some(([, html]) => html.includes('assets/pan.css'))) for (const t of ['css', 'js']) await cp(path.join(ROOT, 'src', t, `pan.${t}`), path.join(dist, 'assets', `pan.${t}`));
 for (const f of await readdir(path.join(ROOT, 'src', 'static'))) await cp(path.join(ROOT, 'src', 'static', f), path.join(dist, f === 'og.png' ? 'assets' : '', f));
 await writeFile(path.join(dist, '.nojekyll'), '');
 

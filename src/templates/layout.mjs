@@ -122,6 +122,7 @@ export function layout(d, page, body) {
     ? ''
     : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(site.url, entry[l])}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${pageUrl(site.url, entry.vi)}">`;
   const r = rootOf(lang);
+  const pan = body.includes(' data-pan'); // its styles and its script go only where Pan's block is (home)
   const hours = page.key === 'home' || page.key === 'find' ? d.shop.hours.map((x) => ({ days: x.days, open: x.open, close: x.close })) : [];
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -152,8 +153,8 @@ ${page.notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonic
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 ${PRELOAD.map((f) => `<link rel="preload" href="${asset(lang, `fonts/${f}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${asset(lang, 'main.css')}">
-<script src="${asset(lang, 'site.js')}"></script>
-${page.notFound ? '' : `<script type="application/ld+json">${safeJson(jsonLd(d, lang))}</script>\n`}${hours.length ? `<script type="application/json" id="hours-data">${safeJson(hours)}</script>\n` : ''}</head>
+${pan ? `<link rel="stylesheet" href="${asset(lang, 'pan.css')}">\n` : ''}<script src="${asset(lang, 'site.js')}"></script>
+${pan ? `<script src="${asset(lang, 'pan.js')}" defer></script>\n` : ''}${page.notFound ? '' : `<script type="application/ld+json">${safeJson(jsonLd(d, lang))}</script>\n`}${hours.length ? `<script type="application/json" id="hours-data">${safeJson(hours)}</script>\n` : ''}</head>
 <body class="page-${page.key}">
 <a class="skip" href="#main">${t.skip}</a>
 ${header(d, page, lang)}

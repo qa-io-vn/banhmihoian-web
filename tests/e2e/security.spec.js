@@ -21,6 +21,7 @@ test.describe('static checks on dist/ and dist-filled/', () => {
       expect(files).toHaveLength(9);
       for (const f of files) {
         const html = await readFile(path.join(root, out, f), 'utf8');
+        const pan = out === 'dist' && /^(en[\\/])?index\.html$/.test(f); // the two home pages with Pan's map: one more script, one more link (the licence of the map)
         const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
         expect(m, f).not.toBeNull();
         const d = Object.fromEntries(m[1].split(';').map((s) => s.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
@@ -40,15 +41,16 @@ test.describe('static checks on dist/ and dist-filled/', () => {
         for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
           if (/type="application\/(ld\+)?json"/.test(attrs)) expect(() => JSON.parse(body), f).not.toThrow();
           else {
-            expect(attrs, f).toMatch(/^ src="(\.\.\/)?assets\/site\.js"$/);
+            expect(attrs, f).toMatch(pan ? /^ src="(\.\.\/)?assets\/(site\.js"|pan\.js" defer)$/ : /^ src="(\.\.\/)?assets\/site\.js"$/);
             expect(body.trim(), f).toBe('');
           }
         }
         expect(html, f).not.toMatch(/<(iframe|object|embed|form)\b/i);
-        // only these outside names appear: the shop's own links (filled build only) and the vocabularies of the markup
+        // only these outside names appear: the shop's own links (filled build only), the licence of the map (home) and the vocabularies of the markup
         const hosts = new Set([...html.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((x) => x[1].toLowerCase()));
-        const allowed = [new URL(SITE_URL).hostname, 'schema.org', 'www.w3.org', 'maps.app.goo.gl', ...(out === 'dist-filled' ? ['zalo.me', 'www.facebook.com'] : [])];
+        const allowed = [new URL(SITE_URL).hostname, 'schema.org', 'www.w3.org', 'maps.app.goo.gl', ...(out === 'dist-filled' ? ['zalo.me', 'www.facebook.com'] : []), ...(pan ? ['www.openstreetmap.org'] : [])];
         for (const h of hosts) expect(allowed, `${f}: ${h}`).toContain(h);
+        expect([...html.matchAll(/"(https:\/\/www\.openstreetmap\.org[^"]*)"/g)].map((x) => x[1]), f).toEqual(pan ? ['https://www.openstreetmap.org/copyright'] : []);
         for (const a of html.matchAll(/<a\b[^>]*href="https?:[^"]*"[^>]*>/g)) expect(a[0], f).toMatch(/target="_blank" rel="noopener noreferrer"/);
       }
     });

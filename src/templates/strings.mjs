@@ -5,6 +5,9 @@ import { countWord, everyDay, formatPrice, isLoafCat, madeIn } from './lib.mjs';
 
 export const BRAND = 'HoiAn Bread';
 
+/** The three shops of Pan's block, this one last: the key of their pictures and their name, the same in both languages. */
+export const SHOPS = [['xoday', 'Xô Đây'], ['oola', 'Oola Ecopark'], ['banhmi', 'Bánh Mì Hội An']];
+
 /** What the sentences below need: how many loaves and drinks, the lowest price, the hours when they are the same every day. */
 function facts(d) {
   const loaves = d.menu.categories.filter(isLoafCat).flatMap((c) => c.items);
@@ -40,6 +43,24 @@ export const S = {
     contact: 'Liên hệ',
     zalo: 'Nhắn Zalo',
     facebook: 'Facebook',
+    pan: {
+      title: 'Chủ tiệm là Pan',
+      text: 'Pan mở ba quán ở Ecopark. Mua bánh mì xong, đi bộ vài phút là tới quán nước.',
+      here: 'tiệm này',
+      says: 'Chúng mình mở ở đây!',
+      alt: 'Pan, cô chủ nhỏ đeo túi hình chiếc lá, đang chỉ lên bản đồ',
+      vn: 'Việt Nam',
+      vnAlt: 'Bản đồ Việt Nam: ba quán của Pan ở Ecopark, Hưng Yên, sát Hà Nội',
+      north: 'Miền Bắc',
+      central: 'Miền Trung',
+      south: 'Miền Nam',
+      we: 'Tụi mình ở đây',
+      epAlt: 'Bản đồ Ecopark: ba quán ở phía nam, cạnh hồ Thiên Nga',
+      zones: { shops: 'Khu có ba quán', lake: 'Quanh hồ Thiên Nga', island: 'The Island', east: 'Phía đông, hồ Sen' },
+      choose: 'Chọn bản đồ',
+      stop: 'Dừng lật bản đồ',
+      go: 'Cho bản đồ tự lật',
+    },
     visitTitle: 'Ghé tiệm',
     menuTitle: 'Thực đơn',
     menuSoon: 'Thực đơn và giá: tiệm sẽ đăng sớm.',
@@ -111,6 +132,24 @@ export const S = {
     contact: 'Contact',
     zalo: 'Message on Zalo',
     facebook: 'Facebook',
+    pan: {
+      title: 'Our owner is Pan',
+      text: 'Pan runs three shops in Ecopark. With your bánh mì in hand, the drinks are a few minutes away on foot.',
+      here: 'this shop',
+      says: 'Our shops are here!',
+      alt: 'Pan, the little owner with a leaf-shaped bag, pointing at the map',
+      vn: 'Vietnam',
+      vnAlt: 'Map of Vietnam: Pan’s three shops are in Ecopark, Hưng Yên, next to Hanoi',
+      north: 'North',
+      central: 'Central',
+      south: 'South',
+      we: 'We are here',
+      epAlt: 'Map of Ecopark: the three shops are in the south, beside Swan Lake',
+      zones: { shops: 'Our three shops', lake: 'Around Swan Lake', island: 'The Island', east: 'East side, Lotus Lake' },
+      choose: 'Choose the map',
+      stop: 'Stop turning the map',
+      go: 'Let the map turn by itself',
+    },
     visitTitle: 'Visit us',
     menuTitle: 'Menu',
     menuSoon: 'The menu and prices will be posted soon.',

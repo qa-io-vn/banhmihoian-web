@@ -30,7 +30,7 @@ describe('every drawing of the list exists, in every width, and nothing else lie
     for (const g of GLASSES) for (const t of ['', '-nen-toi']) assert.ok(readFileSync(path.join(root, 'src', 'hinh', `${g}${t}.svg`)).length < 60_000, g + t);
   });
   test('no left-over file, neither among the drawings nor among their sources', () => {
-    const want = new Set([...Object.entries(SETS).flatMap(([n, s]) => s.widths.map((w) => `${n}-${w}.webp`)), ...GLASSES.flatMap((g) => [`${g}.svg`, `${g}-nen-toi.svg`])]);
+    const want = new Set([...Object.entries(SETS).flatMap(([n, s]) => s.widths.map((w) => `${n}-${w}.webp`)), ...GLASSES.flatMap((g) => [`${g}.svg`, `${g}-nen-toi.svg`]), 'pan']); // the folder pan/: pan.test.mjs
     assert.deepEqual(readdirSync(path.join(root, 'src', 'hinh')).filter((f) => !want.has(f)), []);
     const sources = new Set([...Object.keys(SETS).map((n) => `${n}.svg`), 'bieu-tuong-vuong.svg']);
     assert.deepEqual(readdirSync(path.join(root, 'design', 'hinh')).filter((f) => !sources.has(f)), []);

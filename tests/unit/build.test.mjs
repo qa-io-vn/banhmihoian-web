@@ -37,7 +37,7 @@ function build(shop, menu, env = {}) {
 const page = (dist, f) => readFileSync(path.join(dist, f), 'utf8');
 const htmlFiles = (dist) => readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
 const links = (dist) => execFileSync(process.execPath, ['scripts/check-links.mjs', dist], { cwd: root, env: { ...process.env, SITE_URL: '' }, stdio: 'pipe' }).toString();
-const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJ4w7QgxJHDonkiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
+const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
 const TAKEN_DRINK = new RegExp(`(?<!Nước )(?<!\\p{L})${JSON.parse(Buffer.from('WyJtw7N0Il0=', 'base64').toString('utf8'))[0]}([^\\p{L}]|$)`, 'iu');
 const ANY_TOKEN = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/u;
 
@@ -75,14 +75,14 @@ describe('the committed data (the real menu board, the Maps listing facts; Zalo,
     for (const f of readdirSync(path.join(r.dist, 'assets', 'hinh'))) assert.ok(html.includes(`assets/hinh/${f}`), f);
     assert.equal(existsSync(path.join(r.dist, 'assets', 'photos')), false);
   });
-  test('home: the lettering as the name, the tagline, the stamps in the hero, the drinks, then the visit block', () => {
+  test('home: the lettering as the name, the tagline, the stamps in the hero, the drinks, Pan and the map, then the visit block', () => {
     const home = page(r.dist, 'index.html');
     assert.match(home, /<h1 id="hero-title"><img class="chu" src="assets\/logo\/chu\.svg" width="508" height="200" alt=""><span class="sr-only" lang="vi">Bánh Mì Hội An<\/span><\/h1>/);
     assert.match(home, /<p class="tagline"><span class="nhan"><span lang="en">HoiAn Bread<\/span> · <\/span>Hương vị phố cổ<\/p>/);
     assert.equal((home.match(/<li class="o[ "]/g) || []).length, 5);
     assert.equal((home.match(/<li class="ly"/g) || []).length, 4);
     assert.match(home, /<p class="line">Tám thứ trong một ổ\.<\/p>/);
-    assert.ok(home.indexOf('hero-title') < home.indexOf('class="sheet"') && home.indexOf('class="sheet"') < home.indexOf('do-uong-title') && home.indexOf('do-uong-title') < home.indexOf('visit-title'));
+    assert.ok(home.indexOf('hero-title') < home.indexOf('class="sheet"') && home.indexOf('class="sheet"') < home.indexOf('do-uong-title') && home.indexOf('do-uong-title') < home.indexOf('pan-title') && home.indexOf('pan-title') < home.indexOf('visit-title'));
   });
   test('descriptions for search engines are built from the data', () => {
     const desc = (f) => /<meta name="description" content="([^"]+)">/.exec(page(r.dist, f))[1];

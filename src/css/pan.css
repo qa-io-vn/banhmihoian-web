@@ -1,0 +1,165 @@
+/* Home: Pan and the stamp that turns over (src/templates/pan.mjs, src/js/pan.js). Loaded by the home pages only, after main.css:
+   the ground is its red field (.field), the column its .w, so day and night are the same here as at the head and the foot.
+   The stamp stays paper by night, as the other stamps do.
+   The card (.pan-san) is 70 em wide (35 em on a phone) and 1 em is a part of its width --w: Pan, the map, the pins and the dotted
+   line keep their places at every size. Only words have a smallest size, and a largest one, so that they never leave the card.
+   The maps are drawn in units of 1000: --x --y is their 0,0 inside the frame, --k one unit. The same numbers stand in pan.mjs.
+   The steps are in em (48em = 768 px, 68.75em = 1100 px): for a visitor who has set larger letters the simpler layout comes sooner. */
+.pan {
+  --pan-giay: #fffbf3; --pan-vien: #3b2215; --pan-bien: #f7eedc; --pan-dat: #efe0c4;
+  --pan-v1: #e0a62e; --pan-v2: #f0cf86; --pan-v3: #c98b62;
+  --pan-k1: #cdb98a; --pan-k2: #f0cf86; --pan-k3: #e3d3a8; --pan-k4: #e0a62e; --pan-k5: #a8432f;
+  --w: min(100vw - 2 * var(--le), 26.25rem);
+  position: relative; padding: 3.25rem 0 2.75rem; overflow: clip; font-size: 1rem;
+}
+.s + .pan { margin-top: 52px; }
+.pan img, .pan svg { max-width: none; }
+.pan h2 { font-size: 2.125rem; }
+.pan-than { margin-top: 1rem; text-wrap: pretty; }
+.pan-quan { display: grid; gap: .625rem; margin-top: 1.25rem; }
+.pan-quan li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6875rem; font-weight: 600; line-height: 1.2; }
+.pan-quan img { flex: none; width: 2.125rem; height: 2.125rem; border: 2px solid var(--pan-vien); border-radius: 50%; background: var(--pan-giay); object-fit: contain; }
+.pan-quan .l-xoday { padding: .28rem; }
+.pan-quan em { padding: .3125rem .5rem .25rem; border-radius: .375rem; background: var(--field-ink); color: var(--field); font-size: .8125rem; font-style: normal; line-height: 1; }
+
+/* ---------- the card: a stamp with a toothed edge of paper, on each side a map inside a frame ---------- */
+.pan-san { position: relative; width: 35em; height: 49.8em; margin: 4.5rem 0 0 calc((100% - 35em) / 2); font-size: calc(var(--w) / 35); }
+.pan-the { position: absolute; inset: 0; perspective: 220em; }
+.pan-lat { position: absolute; inset: 0; transform-style: preserve-3d; }
+.is-ep .pan-lat { transform: rotateY(180deg); }
+.pan-mat {
+  --r: .6em; --khung: 1.4em; --k: .0312em; --x: -.1em; --y: .6em; --ring: var(--pan-vien);
+  position: absolute; inset: 0; overflow: hidden; color: var(--pan-vien); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  background: radial-gradient(var(--r), #0000 97%, var(--pan-giay)) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(var(--pan-giay) 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+.pan-mat::after { content: ''; position: absolute; inset: var(--khung); border: 3px solid var(--pan-vien); pointer-events: none; }
+.pan-mat.ep { transform: rotateY(180deg); }
+/* the side turned away is out of reach for the keyboard and for a screen reader too */
+.pan:not(.is-ep) .pan-mat.ep, .is-ep .pan-mat.vn { visibility: hidden; }
+.pan-o { position: absolute; inset: var(--khung); overflow: hidden; background: var(--pan-bien); }
+.ep .pan-o { background: var(--pan-dat); }
+.pan-bd { position: absolute; left: calc(var(--x) - 210 * var(--k)); top: calc(var(--y) - 40 * var(--k)); width: calc(1660 * var(--k)); height: calc(1480 * var(--k)); }
+
+/* pins: --gx --gy the place, --dx --dy from there to the middle of the head, --gr its radius */
+.pan-ghim { position: absolute; left: calc(var(--x) + var(--gx) * var(--k)); top: calc(var(--y) + var(--gy) * var(--k)); width: 0; height: 0; --gr: 46; }
+.pan-ghim.minh { --gr: 56; }
+.g-vn { --gx: 446; --gy: 183; --dx: 0; --dy: -104; }
+.g-vn.minh { --gr: 60; }
+.g-xoday { --gx: 703; --gy: 814; --dx: 34; --dy: -112; }
+.g-oola { --gx: 581; --gy: 877; --dx: -104; --dy: 22; }
+.g-banhmi { --gx: 573; --gy: 828; --dx: -78; --dy: -92; }
+.pan-ghim svg { position: absolute; left: calc(-180 * var(--k)); top: calc(-180 * var(--k)); width: calc(360 * var(--k)); height: calc(360 * var(--k)); }
+.pan-ghim ellipse { fill: var(--pan-vien); opacity: .3; }
+.pan-ghim path { fill: var(--pan-giay); stroke: var(--pan-vien); stroke-width: 7; stroke-linejoin: round; }
+.pan-ghim.minh path { fill: var(--pan-k5); }
+.pan-ghim img { position: absolute; left: calc((var(--dx) - .8 * var(--gr)) * var(--k)); top: calc((var(--dy) - .8 * var(--gr)) * var(--k)); width: calc(1.6 * var(--gr) * var(--k)); height: calc(1.6 * var(--gr) * var(--k)); border-radius: 50%; background: var(--pan-giay); object-fit: contain; }
+.pan-ghim .l-xoday { padding: calc(.18 * var(--gr) * var(--k)); }
+
+/* Hoàng Sa and Trường Sa: always there, always readable */
+.pan-dao { position: absolute; left: calc(var(--x) + var(--gx) * var(--k)); top: calc(var(--y) + var(--gy) * var(--k)); transform: translate(-50%, -50%); }
+.pan-dao b { display: block; font-size: min(max(.6875rem, 34 * var(--k)), 1.4em); font-weight: 800; line-height: 1; white-space: nowrap; }
+.hoang-sa { --gx: 772; --gy: 503; }
+.truong-sa { --gx: 888; --gy: 896; }
+
+/* the legend */
+.pan-cg { position: absolute; right: 1.85em; bottom: 2em; padding: .65em .8em; border: 2.5px solid var(--pan-vien); background: var(--pan-giay); font-size: 1.18em; line-height: 1.25; }
+.pan-cg b { display: block; margin-bottom: .35em; font-size: 1.2em; font-weight: 800; line-height: 1.2; }
+.pan-cg ul { display: grid; gap: .35em; }
+.pan-cg li { display: flex; align-items: center; gap: .6em; white-space: nowrap; }
+.pan-cg i { flex: none; width: 1.3em; height: 1em; border: 2px solid var(--pan-vien); border-radius: .3em; }
+.pan-cg .m-ghim { width: .9em; height: .9em; margin: 0 .2em .15em; border-radius: 50% 50% 50% 0; background: var(--pan-k5); transform: rotate(-45deg); }
+.m-v1 { background: var(--pan-v1); } .m-v2 { background: var(--pan-v2); } .m-v3 { background: var(--pan-v3); }
+.m-k1 { background: var(--pan-k1); } .m-k2 { background: var(--pan-k2); } .m-k3 { background: var(--pan-k3); } .m-k4 { background: var(--pan-k4); } .m-k5 { background: var(--pan-k5); }
+
+/* who made the map of Ecopark: small words, but a finger-sized link (44 px) */
+.pan-nguon { position: absolute; right: calc(var(--khung) + .2rem); top: calc(var(--khung) + .1rem); z-index: 1; display: flex; align-items: center; height: 44px; margin-top: calc(.8rem - 22px); padding: 0 .5rem; font-size: min(.6875rem, 1.4em); line-height: 1; text-decoration: none; }
+.pan-nguon:hover { text-decoration: underline; }
+.pan-nguon:focus-visible { outline-offset: -3px; }
+
+/* ---------- Pan, her words and the dotted line to the place ---------- */
+.pan-net { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pan-net path { fill: none; stroke: var(--pan-vien); stroke-width: 4; stroke-linecap: round; stroke-dasharray: .1 10; }
+.pan-net mask path { stroke: #fff; stroke-width: 14; stroke-dasharray: 1 1.2; stroke-dashoffset: 0; }
+.pan-net.wide, .pan-net .n-ep, .is-ep .pan-net .n-vn { display: none; }
+.is-ep .pan-net .n-ep { display: inline; }
+.pan-nguoi { position: absolute; left: -2em; bottom: -1.6em; width: 19em; aspect-ratio: 47 / 48; transform-origin: 50% 100%; filter: drop-shadow(0 .5em 0 rgb(43 29 22 / .16)); pointer-events: none; }
+.pan-nguoi img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pan-nguoi .p-phai { display: none; }
+.pan-loi { --vien: #2b1d16; position: absolute; left: 0; top: -2.15em; padding: .42em .7em .34em; border: 3px solid var(--vien); border-radius: .85em; background: var(--pan-giay); color: var(--vien); font-size: min(1.0625rem, 2.2em); font-weight: 800; line-height: 1.2; white-space: nowrap; transform-origin: 20% 100%; }
+.pan-loi::after { content: ''; position: absolute; left: 1.6em; bottom: -.6em; width: .85em; height: .85em; border: solid var(--vien); border-width: 0 3px 3px 0; background: inherit; transform: rotate(45deg) skew(12deg, 12deg); }
+
+/* ---------- the buttons: one for each side, and stop or go on ---------- */
+.pan-nut { display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem; margin-top: 1.625rem; }
+.pan-nut[hidden] { visibility: hidden; } /* without the script: not there, but their place is kept, so that nothing moves */
+.pan-nut button { position: relative; overflow: hidden; min-height: 2.875rem; padding: 0 1.25rem; border: 2.5px solid var(--field-ink); border-radius: 10rem; background: none; color: inherit; font: inherit; font-weight: 600; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pan-nut button[aria-pressed='true'] { background: var(--field-ink); color: var(--field); }
+.pan-nut i { position: absolute; left: 0; bottom: 0; width: 100%; height: .3125rem; background: var(--field); transform: scaleX(0); transform-origin: 0 0; }
+.pan-nut .pan-dung { display: grid; place-items: center; width: 2.875rem; padding: 0; }
+.pan-dung svg { width: 1rem; height: 1rem; fill: currentcolor; }
+.pan-dung .chay, .is-dung .pan-dung .dung { display: none; }
+.is-dung .pan-dung .chay { display: inline; }
+
+/* ================ small phones (below 390 px): a tighter legend, clear of Pan's hand and of the pins ================ */
+@media (max-width: 24.3em) {
+  .pan-cg { right: 1.5em; bottom: 1.6em; padding: .45em .5em .45em .55em; border-width: 2px; font-size: max(1.18em, min(.72rem, 1.36em)); }
+  .pan-cg ul { gap: .3em; }
+  .pan-cg li { gap: .4em; }
+  .pan-cg i { width: 1.1em; }
+  .pan-cg .m-ghim { margin-inline: .1em; }
+}
+/* below 360 px: the stamp a little wider than the words, and the three buttons on one line */
+@media (max-width: 22.45em) {
+  .pan { --w: min(100vw - 24px, 26.25rem); }
+  .pan-nut button { padding: 0 .9rem; }
+}
+
+/* ================ tablets: the wide card under the words ================ */
+@media (min-width: 48em) {
+  .pan { --cot: min(100vw, 1200px) - 2 * var(--le); --w: min((var(--cot)) / 1.215, 43.75rem); padding: 4rem 0; } /* --cot: the column of .w */
+  .pan h2 { font-size: 2.75rem; }
+  .pan-san { width: 70em; height: 50em; margin: 2.5rem 0 0 calc((100% - 85em) / 2 + 15em); font-size: calc(var(--w) / 70); }
+  .pan-mat { --r: .7em; --khung: 2em; }
+  .pan-mat.vn { --k: .0452em; --x: 5.7em; --y: .3em; }
+  .pan-mat.ep { --k: .043em; --x: 4.9em; --y: 1.3em; }
+  .pan-dao b { font-size: min(max(.6875rem, 29 * var(--k)), 1.4em); }
+  .pan-cg { right: 2.4em; bottom: 2.4em; font-size: min(max(.75rem, 1.35em), 1.5em); }
+  .vn .pan-cg { top: 2.4em; bottom: auto; }
+  .pan-net.wide { display: block; }
+  .pan-net.narrow { display: none; }
+  .pan-nguoi { left: -14.8em; bottom: -2.2em; width: 37.2em; }
+  .pan-nguoi .p-phai { display: block; opacity: 0; }
+  .is-ep .p-phai { opacity: 1; }
+  .is-ep .p-len { opacity: 0; }
+  .pan-loi { left: calc(-15 * var(--w) / 70); top: calc(7 * var(--w) / 70); }
+}
+
+/* ================ computers: the card beside the words ================ */
+@media (min-width: 68.75em) {
+  .pan { --w: calc((var(--cot) - min(19.4rem, .31 * (var(--cot)))) / 1.215); padding: 4.5rem 0 4rem; }
+  .s + .pan { margin-top: 76px; }
+  .pan-hop { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'chu san' 'chu nut'; align-items: center; }
+  .pan-chu { grid-area: chu; padding-right: 1.5rem; }
+  .pan-san { grid-area: san; margin: 0 0 0 15em; }
+  .pan-nut { grid-area: nut; justify-content: flex-end; margin-top: 1.125rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pan-lat { transition: transform .8s cubic-bezier(.45, .05, .35, 1); }
+  .pan-mat { transition: visibility 0s .4s; }
+  .pan-nguoi img { transition: opacity 0s .4s; }
+  .is-lat .pan-nguoi { animation: pan-nhay .8s ease-in-out; }
+  .is-lat.is-ep .pan-nguoi { animation-name: pan-nhay-ep; } /* the same under another name: that starts it again at every turn */
+  .is-lat .pan-loi { animation: pan-loi .8s ease-in-out; }
+  .is-lat.is-ep .pan-loi { animation-name: pan-loi-ep; }
+  .is-lat .pan-net mask path { animation: pan-net .6s .65s ease-out both; }
+  .is-chay .pan-nut [aria-pressed='true'] i { animation: pan-vach 5s linear; } /* 5 s as in pan.js */
+  @keyframes pan-nhay { 50% { transform: translateY(-2.6em) rotate(-2.5deg); } }
+  @keyframes pan-nhay-ep { 50% { transform: translateY(-2.6em) rotate(-2.5deg); } }
+  @keyframes pan-loi { 50% { transform: scale(.88); } }
+  @keyframes pan-loi-ep { 50% { transform: scale(.88); } }
+  @keyframes pan-net { from { stroke-dashoffset: 1.1; } }
+  @keyframes pan-vach { to { transform: scaleX(1); } }
+}
+@media print {
+  .pan-nut { display: none; }
+}

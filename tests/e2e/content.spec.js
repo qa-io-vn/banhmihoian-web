@@ -137,7 +137,7 @@ test.describe('nothing made up on any page (committed data)', () => {
     }
   });
 
-  test('home: every loaf as a stamp with its price, the House Special large with its seal, then the drinks and the visit block', async ({ page }, testInfo) => {
+  test('home: every loaf as a stamp with its price, the House Special large with its seal, then the drinks, Pan and the map, and the visit block', async ({ page }, testInfo) => {
     await page.goto('index.html');
     const phone = isPhone(testInfo);
     // on a phone the House Special stands alone as one large stamp and the other four follow below; the words about the
@@ -157,9 +157,12 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('.drinks .price')).toHaveText(Array(4).fill('15.000đ'));
     await expect(page.locator('.pay')).toHaveText('Trả tiền ở quầy, quét mã QR ngân hàng.');
     await expect(page.locator('.hero .cta a')).toHaveText(['Xem thực đơn', /^Chỉ đường/]);
-    const order = await page.locator('main > section').evaluateAll((els) => els.map((e) => e.getAttribute('aria-labelledby')));
-    expect(order).toEqual(['hero-title', 'do-uong-title', 'visit-title']);
+    const order = () => page.locator('main > section').evaluateAll((els) => els.map((e) => e.getAttribute('aria-labelledby')));
+    expect(await order()).toEqual(['hero-title', 'do-uong-title', 'pan-title', 'visit-title']);
+    await expect(page.locator('#pan-title')).toHaveText('Chủ tiệm là Pan');
     await page.goto('en/index.html');
+    expect(await order()).toEqual(['hero-title', 'do-uong-title', 'pan-title', 'visit-title']);
+    await expect(page.locator('#pan-title')).toHaveText('Our owner is Pan');
     await expect(page.locator('.o.feat .line')).toHaveText('Eight things in one loaf.');
     await expect(page.locator('.o.feat .nen-thu')).toHaveAttribute('alt', 'Try this');
   });

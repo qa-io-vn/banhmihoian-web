@@ -1,5 +1,6 @@
 // Full-page screenshots of every page for a visual check: node scripts/screenshots.mjs [out folder] [dist folder]
-//   <page>-390.png (phone, 2x), <page>-390-dark.png, <page>-1440.png, and the home page at 768 and 1920 px.
+//   <page>-390.png (phone, 2x), <page>-390-dark.png, <page>-1440.png, and the home page at 768 and 1920 px;
+//   home...-ecopark.png: the other side of Pan's map, that part of the page alone.
 // The clock is set to a morning when the shop is open; lazy pictures are loaded, animations are finished.
 import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
@@ -26,7 +27,12 @@ try {
         await document.fonts.ready;
       });
       await page.waitForTimeout(150);
-      await page.screenshot({ path: path.join(out, `${nameOf(p)}-${w}${scheme === 'dark' ? '-dark' : ''}.png`), fullPage: true, animations: 'disabled' });
+      const file = path.join(out, `${nameOf(p)}-${w}${scheme === 'dark' ? '-dark' : ''}`);
+      await page.screenshot({ path: `${file}.png`, fullPage: true, animations: 'disabled' });
+      if (await page.locator('[data-pan]').count()) {
+        await page.click('[data-mat="ep"]');
+        await page.locator('.pan').screenshot({ path: `${file}-ecopark.png`, animations: 'disabled' });
+      }
     }
     await ctx.close();
   }

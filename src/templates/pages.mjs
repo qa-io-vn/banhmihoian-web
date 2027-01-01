@@ -1,10 +1,11 @@
 // The four pages (each in Vietnamese and English) and the 404, after the mock-ups of the brand book (S1). A block whose
 // facts are not in data/*.json yet is left out completely; where a whole page would otherwise be empty, one calm line
 // says the shop will post it soon.
-import { esc, href, asset, PAGES, filled, text, tx, formatPrice, phoneDigits, star, nbsp, keep, isLoafCat, addressText, SERVICES } from './lib.mjs';
+import { esc, href, asset, PAGES, filled, text, tx, formatPrice, phoneDigits, star, nbsp, keep, isLoafCat, madeIn, addressText, SERVICES } from './lib.mjs';
 import { SETS, STAMPS, GLASSES, drawnRight, sizes } from './art.mjs';
 import { directions } from './layout.mjs';
 import { S, BRAND } from './strings.mjs';
+import { panBlock } from './pan.mjs';
 
 // ---------- pictures ----------
 const attrs = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => ` ${k}="${v}"`).join('');
@@ -179,7 +180,8 @@ function home(d, lang) {
     return `<section class="s" aria-labelledby="${id}"><div class="w">${catTitle(c, lang, id)}
   ${drinks(c, lang)}</div></section>`;
   });
-  return [hero, ...rest, visitBlock(d, lang)].filter(Boolean).join('\n');
+  // the map shows this shop in Ecopark: no block while the address does not say so
+  return [hero, ...rest, madeIn(d.shop) && panBlock(lang), visitBlock(d, lang)].filter(Boolean).join('\n');
 }
 
 // ---------- menu ----------

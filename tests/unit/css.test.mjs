@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const css = readFileSync(path.join(root, 'src', 'css', 'main.css'), 'utf8');
+const pan = readFileSync(path.join(root, 'src', 'css', 'pan.css'), 'utf8');
 /** The declarations of every rule whose selector list is exactly `selector`, joined (null when there is none). */
 const rule = (selector) => {
   const re = new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*{([^}]*)}`, 'g');
@@ -23,7 +24,7 @@ describe('the focus ring has a colour of its own', () => {
   });
 
   test('no outline anywhere takes the text colour of its element (a filled button has its ground as text colour: the ring vanished)', () => {
-    for (const m of css.matchAll(/outline(-color)?:[^;}]*/g)) assert.doesNotMatch(m[0], /currentColor/i, m[0]);
+    for (const m of (css + pan).matchAll(/outline(-color)?:[^;}]*/g)) assert.doesNotMatch(m[0], /currentColor/i, m[0]);
   });
 
   test('--ring is set for every ground: paper (:root), the red field, head and foot, the dark-red panels', () => {

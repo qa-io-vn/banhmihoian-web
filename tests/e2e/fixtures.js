@@ -26,8 +26,8 @@ export const PAGES = [
 
 /** Any capitalised word or words in square brackets, as a design writes its place-holders ([SĐT], [TÊN HỘ KINH DOANH]). */
 export const ANY_TOKEN = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/gu;
-/** Names of other businesses that must never appear here; encoded so that they are not in this repository either. */
-export const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJ4w7QgxJHDonkiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
+/** Names of other businesses, and older names, that must never appear here; encoded so that they are not in this repository either. (The two shops beside this one in Pan's block: tests/unit/pan.test.mjs.) */
+export const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
 /** One drink's word is registered by others: the owner keeps it as the dish name (2027-01-01), so it may only follow "Nước ", never stand alone as a brand. */
 export const TAKEN_DRINK = new RegExp(`(?<!Nước )(?<!\\p{L})${JSON.parse(Buffer.from('WyJtw7N0Il0=', 'base64').toString('utf8'))[0]}([^\\p{L}]|$)`, 'iu');
 /** Words that must never reach a page: sample markers, "coming soon" fillers, other brands. */
