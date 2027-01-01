@@ -159,10 +159,10 @@ test.describe('nothing made up on any page (committed data)', () => {
     await expect(page.locator('.hero .cta a')).toHaveText(['Xem thực đơn', /^Chỉ đường/]);
     const order = () => page.locator('main > section').evaluateAll((els) => els.map((e) => e.getAttribute('aria-labelledby')));
     expect(await order()).toEqual(['hero-title', 'do-uong-title', 'pan-title', 'visit-title']);
-    await expect(page.locator('#pan-title')).toHaveText('Chủ tiệm là Pan');
+    await expect(page.locator('#pan-title')).toHaveText('Chúng mình ở đây');
     await page.goto('en/index.html');
     expect(await order()).toEqual(['hero-title', 'do-uong-title', 'pan-title', 'visit-title']);
-    await expect(page.locator('#pan-title')).toHaveText('Our owner is Pan');
+    await expect(page.locator('#pan-title')).toHaveText('We are here');
     await expect(page.locator('.o.feat .line')).toHaveText('Eight things in one loaf.');
     await expect(page.locator('.o.feat .nen-thu')).toHaveAttribute('alt', 'Try this');
   });

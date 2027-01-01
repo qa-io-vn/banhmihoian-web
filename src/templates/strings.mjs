@@ -44,7 +44,7 @@ export const S = {
     zalo: 'Nhắn Zalo',
     facebook: 'Facebook',
     pan: {
-      title: 'Chủ tiệm là Pan',
+      title: 'Chúng\u00a0mình ở\u00a0đây', // two lines at most: Chúng mình | ở đây
       text: 'Pan mở ba quán ở Ecopark. Mua bánh mì xong, đi bộ vài phút là tới quán nước.',
       here: 'tiệm này',
       says: 'Chúng mình mở ở đây!',
@@ -133,7 +133,7 @@ export const S = {
     zalo: 'Message on Zalo',
     facebook: 'Facebook',
     pan: {
-      title: 'Our owner is Pan',
+      title: 'We are here',
       text: 'Pan runs three shops in Ecopark. With your bánh mì in hand, the drinks are a few minutes away on foot.',
       here: 'this shop',
       says: 'Our shops are here!',
