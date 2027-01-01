@@ -90,7 +90,7 @@ test.describe('nothing made up on any page (committed data)', () => {
     ['Pate Chả', 'Pate & Pork Roll Bread', '30.000đ'],
     ['Pate', 'Pate Bread', '20.000đ'],
   ];
-  const DRINKS = [['Nước Thảo Mộc', 'Hoi An Herbal Drink'], ['Trà Quất', 'Kumquat Tea'], ['Sữa Đậu Nành', 'Soy Milk'], ['Trà Chanh', 'Lime Iced Tea']];
+  const DRINKS = [['Nước Mót', 'Hoi An Herbal Drink'], ['Trà Quất', 'Kumquat Tea'], ['Sữa Đậu Nành', 'Soy Milk'], ['Trà Chanh', 'Lime Iced Tea']];
   const STAMPS = ['dac-biet', 'hoi-an', 'ga-nuong', 'pate-cha', 'pate'];
 
   test('menu: the five bánh mì with stamp, ingredients and price, then the four drinks at 15.000đ, how to pay and the tax line', async ({ page }) => {

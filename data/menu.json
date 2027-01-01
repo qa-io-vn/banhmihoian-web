@@ -72,7 +72,7 @@
       "vi": "Đồ uống",
       "en": "Drinks",
       "items": [
-        { "vi": "Nước Thảo Mộc", "en": "Hoi An Herbal Drink", "price": 15000, "photo": "nuoc-thao-moc" },
+        { "vi": "Nước Mót", "en": "Hoi An Herbal Drink", "price": 15000, "photo": "nuoc-thao-moc" },
         { "vi": "Trà Quất", "en": "Kumquat Tea", "price": 15000, "photo": "tra-quat" },
         { "vi": "Sữa Đậu Nành", "en": "Soy Milk", "price": 15000, "photo": "sua-dau-nanh" },
         { "vi": "Trà Chanh", "en": "Lime Iced Tea", "price": 15000, "photo": "tra-chanh" }

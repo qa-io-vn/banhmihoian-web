@@ -38,7 +38,7 @@ const page = (dist, f) => readFileSync(path.join(dist, f), 'utf8');
 const htmlFiles = (dist) => readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
 const links = (dist) => execFileSync(process.execPath, ['scripts/check-links.mjs', dist], { cwd: root, env: { ...process.env, SITE_URL: '' }, stdio: 'pipe' }).toString();
 const OTHER_NAMES = JSON.parse(Buffer.from('WyJ4b2ZhIiwieMO0IGNhZmUiLCJ4w7QgxJHDonkiLCJxdeG7s25oIG1haSJd', 'base64').toString('utf8'));
-const TAKEN_DRINK = new RegExp(`(^|[^\\p{L}])${JSON.parse(Buffer.from('WyJtw7N0Il0=', 'base64').toString('utf8'))[0]}([^\\p{L}]|$)`, 'iu');
+const TAKEN_DRINK = new RegExp(`(?<!Nước )(?<!\\p{L})${JSON.parse(Buffer.from('WyJtw7N0Il0=', 'base64').toString('utf8'))[0]}([^\\p{L}]|$)`, 'iu');
 const ANY_TOKEN = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/u;
 
 describe('the committed data (the real menu board, the Maps listing facts; Zalo, Facebook, business name, story unknown)', () => {
@@ -54,7 +54,7 @@ describe('the committed data (the real menu board, the Maps listing facts; Zalo,
   test('the menu page: five bánh mì with their ingredients and prices, four drinks at 15.000đ, how to pay, the tax line, no note', () => {
     const vi = page(r.dist, 'thuc-don.html');
     assert.equal((vi.match(/data-item/g) || []).length, 9);
-    assert.deepEqual([...vi.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Đặc Biệt', 'Hội An', 'Gà Nướng', 'Pate Chả', 'Pate', 'Nước Thảo Mộc', 'Trà Quất', 'Sữa Đậu Nành', 'Trà Chanh']);
+    assert.deepEqual([...vi.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Đặc Biệt', 'Hội An', 'Gà Nướng', 'Pate Chả', 'Pate', 'Nước Mót', 'Trà Quất', 'Sữa Đậu Nành', 'Trà Chanh']);
     assert.deepEqual([...vi.matchAll(/class="price"><span class="amt">([\d.]+)<i>đ<\/i><\/span>/g)].map((m) => m[1]), ['45.000', '35.000', '35.000', '30.000', '20.000', '15.000', '15.000', '15.000', '15.000']);
     assert.match(vi, /<p class="ing">Thịt&nbsp;heo, gà&nbsp;nướng, chả, pate, rau&nbsp;thơm, nộm, ớt&nbsp;chưng, sốt&nbsp;Hội&nbsp;An<\/p>/);
     assert.match(vi, /<p class="pay">Trả tiền ở quầy, quét mã QR ngân hàng\.<\/p><p class="tax">Giá đã gồm thuế\.<\/p>/);
@@ -94,9 +94,9 @@ describe('the committed data (the real menu board, the Maps listing facts; Zalo,
     const x = build({ ...SHOP, hours: [{ ...SHOP.hours[0], days: [1, 2, 3, 4, 5, 6] }] }, fewer);
     assert.equal(/<meta name="description" content="([^"]+)">/.exec(page(x.dist, 'index.html'))[1], 'Bốn loại bánh mì kiểu Hội An, làm tại Ecopark, từ 30.000đ.');
   });
-  test('the drink kept its place but not its old, registered name; no file of the output says it', () => {
+  test('the drink goes by the name on the counter board (decided 2027-01-01); the word stands nowhere else in the output', () => {
     for (const f of readdirSync(r.dist, { recursive: true }).map(String).filter((x) => /\.(html|css|js|svg|xml|txt)$/.test(x))) assert.doesNotMatch(page(r.dist, f).normalize('NFC'), TAKEN_DRINK, f);
-    assert.match(page(r.dist, 'en/menu.html'), /<h3>Hoi An Herbal Drink<\/h3><p class="alt" lang="vi">Nước Thảo Mộc<\/p>/);
+    assert.match(page(r.dist, 'en/menu.html'), /<h3>Hoi An Herbal Drink<\/h3><p class="alt" lang="vi">Nước Mót<\/p>/);
   });
   test('the shop facts appear: address, map link, hours, phone, services, delivery by phone; still no Zalo, Facebook, business name, story', () => {
     const home = page(r.dist, 'index.html');

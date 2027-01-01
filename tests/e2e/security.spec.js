@@ -93,7 +93,7 @@ test.describe('static checks on dist/ and dist-filled/', () => {
       for (const f of files) {
         const text = (await readFile(path.join(root, out, f), 'utf8')).normalize('NFC');
         expect(text.match(/\.(js|css)$/.test(f) ? /\[\p{Lu}{2,}[\p{Lu}\d\s.…]*\]/gu : ANY_TOKEN), `${out}/${f}`).toBeNull(); // [0] is code in a script
-        expect(text, `${out}/${f}: the registered name`).not.toMatch(TAKEN_DRINK);
+        expect(text, `${out}/${f}: the registered word outside the dish name`).not.toMatch(TAKEN_DRINK);
         for (const name of OTHER_NAMES) expect(text.toLowerCase().includes(name), `${out}/${f}: another business's name`).toBe(false);
         expect(text, `${out}/${f}: a local path or a note to ourselves`).not.toMatch(/[A-Z]:[\\/]Working|\bTODO\b|FIXME/);
       }
