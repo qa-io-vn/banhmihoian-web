@@ -47,7 +47,7 @@ export const S = {
       title: 'Chúng\u00a0mình ở\u00a0đây', // two lines at most: Chúng mình | ở đây
       text: 'Pan mở ba quán ở Ecopark. Mua bánh mì xong, đi bộ vài phút là tới quán nước.',
       here: 'tiệm này',
-      says: 'Chúng mình mở ở đây!',
+      says: 'Ba quán gần nhau lắm!',
       alt: 'Pan, cô chủ nhỏ đeo túi hình chiếc lá, đang chỉ lên bản đồ',
       vn: 'Việt Nam',
       vnAlt: 'Bản đồ Việt Nam: ba quán của Pan ở Ecopark, Hưng Yên, sát Hà Nội',
@@ -136,7 +136,7 @@ export const S = {
       title: 'We are here',
       text: 'Pan runs three shops in Ecopark. With your bánh mì in hand, the drinks are a few minutes away on foot.',
       here: 'this shop',
-      says: 'Our shops are here!',
+      says: 'Three shops, so close!',
       alt: 'Pan, the little owner with a leaf-shaped bag, pointing at the map',
       vn: 'Vietnam',
       vnAlt: 'Map of Vietnam: Pan’s three shops are in Ecopark, Hưng Yên, next to Hanoi',
