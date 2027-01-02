@@ -49,9 +49,21 @@ const line = (card) => `<svg class="pan-net ${card}" viewBox="0 0 ${CARD[card].w
 const SIZES = sizes(355, '(min-width: 768px) min(372px, 43.8vw - 35px), (min-width: 480px) 228px, 190px');
 const pan = (lang, pose, alt) => `<img class="p-${pose}" src="${pic(lang, `pan-${pose}-380.webp`)}" srcset="${[380, 570, 760].map((w) => `${pic(lang, `pan-${pose}-${w}.webp`)} ${w}w`).join(', ')}" sizes="${SIZES}" alt="${esc(alt)}" width="940" height="960" loading="lazy" decoding="async">`;
 
-/** The paper of one side: a sheet a little larger than the card (which cuts it), and the holes of its edge, four dotted lines from corner to corner (.pan-rang in pan.css). */
-const SHEET = '<rect x="-1%" y="-1%" width="102%" height="102%"';
-const paper = (name) => `<svg class="pan-rang" aria-hidden="true" focusable="false"><mask id="rang-${name}">${SHEET}/><line x2="100%"/><line x1="100%" x2="100%" y2="100%"/><line x1="100%" y1="100%" y2="100%"/><line y1="100%"/></mask>${SHEET} mask="url(#rang-${name})"/></svg>`;
+/** The paper of one side: the outline of the stamp, for the wide card and for the narrow one. `across` and `down`: the steps from corner to corner; r: the radius of a hole, in em.
+ * One step is 100 units, so the holes end exactly on the corners. The outline runs a little outside the card (which cuts it): a hole is then an arc of more than half a circle. */
+const TEETH = { wide: { across: 33, down: 24, r: 0.69 }, narrow: { across: 19, down: 28, r: 0.59 } };
+function outline(card) {
+  const { across, down, r } = TEETH[card];
+  const rx = Math.round((1000 * r * across) / CARD[card].w); // 1000: CARD is in tenths of an em
+  const ry = Math.round((1000 * r * down) / CARD[card].h);
+  const [x, y] = [rx - 1, ry - 1]; // half of the opening, where the outline runs
+  const [ox, oy] = [rx * Math.sqrt(1 - (y / ry) ** 2), ry * Math.sqrt(1 - (x / rx) ** 2)]; // how far outside that is
+  const hole = (big, dx, dy) => `a${rx} ${ry} 0 ${big} 0 ${+dx.toFixed(1)} ${+dy.toFixed(1)}`;
+  const edge = (n, step, dx, dy) => (step + hole(1, dx, dy)).repeat(n - 1) + step;
+  return `M${x} ${-oy.toFixed(1)}${edge(across, `h${100 - 2 * x}`, 2 * x, 0)}${hole(0, x + ox, y + oy)}${edge(down, `v${100 - 2 * y}`, 0, 2 * y)}${hole(0, -x - ox, y + oy)}${edge(across, `h${2 * x - 100}`, -2 * x, 0)}${hole(0, -x - ox, -y - oy)}${edge(down, `v${2 * y - 100}`, 0, -2 * y)}${hole(0, x + ox, -y - oy)}z`;
+}
+/** Each outline is written once, on the side of Việt Nam; the other side uses it again. */
+const paper = (name) => ['wide', 'narrow'].map((card) => `<svg class="pan-rang ${card}" viewBox="0 0 ${TEETH[card].across}00 ${TEETH[card].down}00" preserveAspectRatio="none" aria-hidden="true" focusable="false">${name === 'vn' ? `<path id="pan-rang-${card}" d="${outline(card)}"/>` : `<use href="#pan-rang-${card}"/>`}</svg>`).join('');
 
 /** One side of the stamp: the paper, the map, what stands on it, and the legend [[key of the colour, words]]. */
 function side(lang, name, { map, alt, title, on, legend, more = '' }) {

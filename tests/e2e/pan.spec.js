@@ -495,10 +495,31 @@ async function teeth(page, r, across, down) {
   return out;
 }
 
-test('the teeth of the stamp: round holes at even steps along all four edges, one on every corner, on both sides', async ({ browser, baseURL, playwright }) => {
+/** The holes down the right edge, in a quarter of its height, while the card turns: held a moment after it stood on its edge. */
+async function holesInTurn(page) {
+  const card = await page.locator('.pan-the').evaluate((e) => {
+    e.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const b = e.getBoundingClientRect();
+    return { y: b.y, height: b.height, dpr: window.devicePixelRatio };
+  });
+  await page.click('[data-mat="ep"]');
+  let png;
+  for (const ms of [330, 440]) {
+    await page.evaluate((t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t; } }, ms);
+    png = await page.screenshot(); // the first one too: each moment must be painted
+  }
+  const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+  const ground = (x, y) => data[(y * info.width + x) * info.channels + 1] < 150;
+  const rows = Array.from({ length: Math.round((card.height * card.dpr) / 4) }, (_, i) => Math.round((card.y + card.height / 4) * card.dpr) + i);
+  let x = info.width - 1;
+  while (x > 0 && rows.filter((y) => !ground(x, y)).length < rows.length / 5) x--;
+  return rows.filter((y) => ground(x - 3, y) && !ground(x - 3, y - 1)).length;
+}
+
+test('the teeth of the stamp: round holes at even steps along all four edges, one on every corner, on both sides, and still there during a turn', async ({ browser, baseURL, playwright }) => {
   test.setTimeout(90_000);
   // Safari, the browser of every iPhone, had closed the last edge: it rounds the tile of a repeated background to whole pixels. Its engine
-  // is measured where it is installed (pnpm exec playwright install webkit); Chromium alone would not have seen it, so the paper may not be tiled at all.
+  // is measured where it is installed (pnpm exec playwright install webkit); Chromium alone would not have seen it, so the paper may not be tiled at all, nor masked (below).
   const webkit = existsSync(playwright.webkit.executablePath()) ? await playwright.webkit.launch() : null;
   if (!webkit) test.info().annotations.push({ type: 'not measured', description: 'WebKit is not installed here' });
   const bad = [];
@@ -510,10 +531,17 @@ test('the teeth of the stamp: round holes at even steps along all four edges, on
       for (const side of ['vn', 'ep']) {
         await page.click(`[data-mat="${side}"]`);
         bad.push(...(await teeth(page, r, across, down)).map((f) => `${engine.browserType().name()}, ${width} px, ${side}, ${f}`));
-        if (await page.locator(`.pan-mat.${side}`).evaluate((e) => getComputedStyle(e).backgroundImage !== 'none')) bad.push(`${side}: the paper is a background again, not a drawing (.pan-rang)`);
+        if (await page.locator(`.pan-mat.${side}`).evaluate((e) => getComputedStyle(e).backgroundImage !== 'none' || !!e.querySelector('.pan-rang mask'))) bad.push(`${side}: the paper is a background or has a mask again, it is no longer a plain outline (.pan-rang)`);
       }
       await ctx.close();
     }
+    // in the same engine the sides of a stamp cut by a mask had no holes while the card turned, only at rest (seen with the site's own CSP, not with bypassCSP)
+    const ctx = await engine.newContext({ baseURL, viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, reducedMotion: 'no-preference' });
+    const page = await ctx.newPage();
+    await page.goto('index.html');
+    const holes = await holesInTurn(page);
+    if (holes < 6 || holes > 8) bad.push(`${engine.browserType().name()}, in the middle of a turn: ${holes} holes in a quarter of the right edge, not 7`);
+    await ctx.close();
   }
   await webkit?.close();
   expect(bad).toEqual([]);

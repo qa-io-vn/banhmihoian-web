@@ -28,17 +28,15 @@
 .pan-lat { position: absolute; inset: 0; transform-style: preserve-3d; }
 .is-ep .pan-lat { transform: rotateY(180deg); }
 .pan-mat {
-  --r: .6em; --khung: 1.4em; --k: .0312em; --x: -.1em; --y: .6em; --ring: var(--pan-vien);
+  --khung: 1.4em; --k: .0312em; --x: -.1em; --y: .6em; --ring: var(--pan-vien);
   position: absolute; inset: 0; z-index: 1; overflow: hidden; color: var(--pan-vien); -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-/* The paper. Its teeth are holes of radius --r, cut by four dotted lines: a dot on every corner and even steps between them, whole numbers of
-   steps that fit the card. Drawn and not a repeated background: Safari rounds such a tile to whole pixels, the error grows from tile to
-   tile, and the last edge of the stamp was a closed white strip. */
+/* The paper: the outline of a stamp (outline() in pan.mjs), a hole on every corner and even steps between them. Not a repeated background:
+   Safari rounds such a tile to whole pixels, the error grows from tile to tile, and the last edge of the stamp was a closed white strip.
+   Not a mask either: in the same engine the sides of a masked stamp had no holes while the card turned. */
 .pan-rang { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--pan-giay); }
-.pan-rang mask rect { fill: #fff; }
-.pan-rang line { stroke: #000; stroke-width: calc(1.97 * var(--r)); stroke-linecap: round; stroke-dasharray: 0 calc(35em / 19); }
-.pan-rang line:nth-of-type(even) { stroke-dasharray: 0 calc(49.8em / 28); }
-@media (forced-colors: active) { .pan-rang { display: none; } } /* the browser takes every ground away; this one is a drawing, so we do it */
+.pan-rang.wide { display: none; }
+@media (forced-colors: active) { .pan-rang { fill: none; } } /* the browser takes every ground away; this one is a drawing, so we do it */
 .pan-mat::after { content: ''; position: absolute; inset: var(--khung); border: 3px solid var(--pan-vien); pointer-events: none; }
 .pan-mat.ep { transform: rotateY(180deg); }
 /* the side turned away is out of reach for the keyboard and for a screen reader too */
@@ -128,9 +126,9 @@
   .pan { --cot: min(100vw, 1200px) - 2 * var(--le); --w: min((var(--cot)) / 1.215, 43.75rem); padding: 4rem 0; } /* --cot: the column of .w */
   .pan h2 { font-size: 2.75rem; }
   .pan-san { width: 70em; height: 50em; margin: 2.5rem 0 0 calc((100% - 85em) / 2 + 15em); font-size: calc(var(--w) / 70); }
-  .pan-mat { --r: .7em; --khung: 2em; }
-  .pan-rang line { stroke-dasharray: 0 calc(70em / 33); }
-  .pan-rang line:nth-of-type(even) { stroke-dasharray: 0 calc(50em / 24); }
+  .pan-mat { --khung: 2em; }
+  .pan-rang.wide { display: block; }
+  .pan-rang.narrow { display: none; }
   .pan-mat.vn { --k: .0452em; --x: 5.7em; --y: .3em; }
   .pan-mat.ep { --k: .0455em; --x: 17.6em; --y: -.9em; }
   .pan-dao b { font-size: min(max(.6875rem, 29 * var(--k)), 1.4em); }
