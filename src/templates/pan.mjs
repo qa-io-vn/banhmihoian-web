@@ -49,10 +49,14 @@ const line = (card) => `<svg class="pan-net ${card}" viewBox="0 0 ${CARD[card].w
 const SIZES = sizes(355, '(min-width: 768px) min(372px, 43.8vw - 35px), (min-width: 480px) 228px, 190px');
 const pan = (lang, pose, alt) => `<img class="p-${pose}" src="${pic(lang, `pan-${pose}-380.webp`)}" srcset="${[380, 570, 760].map((w) => `${pic(lang, `pan-${pose}-${w}.webp`)} ${w}w`).join(', ')}" sizes="${SIZES}" alt="${esc(alt)}" width="940" height="960" loading="lazy" decoding="async">`;
 
-/** One side of the stamp: the map, what stands on it, and the legend [[key of the colour, words]]. */
+/** The paper of one side: a sheet a little larger than the card (which cuts it), and the holes of its edge, four dotted lines from corner to corner (.pan-rang in pan.css). */
+const SHEET = '<rect x="-1%" y="-1%" width="102%" height="102%"';
+const paper = (name) => `<svg class="pan-rang" aria-hidden="true" focusable="false"><mask id="rang-${name}">${SHEET}/><line x2="100%"/><line x1="100%" x2="100%" y2="100%"/><line x1="100%" y1="100%" y2="100%"/><line y1="100%"/></mask>${SHEET} mask="url(#rang-${name})"/></svg>`;
+
+/** One side of the stamp: the paper, the map, what stands on it, and the legend [[key of the colour, words]]. */
 function side(lang, name, { map, alt, title, on, legend, more = '' }) {
   const keys = legend.map(([key, words]) => `<li><i class="m-${key}"></i><span>${esc(words)}</span></li>`).join('');
-  return `<div class="pan-mat ${name}"><div class="pan-o"><img class="pan-bd" src="${pic(lang, map)}" alt="${esc(alt)}" width="1660" height="1480" loading="lazy" decoding="async">${on}</div><div class="pan-cg"><b>${esc(title)}</b><ul>${keys}</ul></div>${more}</div>`;
+  return `<div class="pan-mat ${name}">${paper(name)}<div class="pan-o"><img class="pan-bd" src="${pic(lang, map)}" alt="${esc(alt)}" width="1660" height="1480" loading="lazy" decoding="async">${on}</div><div class="pan-cg"><b>${esc(title)}</b><ul>${keys}</ul></div>${more}</div>`;
 }
 
 export function panBlock(lang) {

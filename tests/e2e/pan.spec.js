@@ -3,7 +3,9 @@
 // pan.css, letters at 200 %); equivalence classes (both languages, both sides, day and night, with and without script or motion).
 // It opens its own sizes and themes, so it runs once, in the desktop project. Order of the parts: content.spec.js. CSP and the one
 // new outside address: security.spec.js. Sharpness of the pictures: performance.spec.js. Vietnamese side on every width: responsive.spec.js too.
+import { existsSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
+import sharp from 'sharp';
 import { test, expect, PAGES, FILLED, EMPTY, shopTime, isPhone } from './fixtures.js';
 
 const HOMES = ['index.html', 'en/index.html'];
@@ -460,6 +462,62 @@ for (const [n, file] of HOMES.entries()) {
     }
   });
 }
+
+/** What is wrong with the teeth of the stamp, by its pixels: along a line just inside each edge, where does the ground show? `across` and `down`: the steps from corner to corner. */
+async function teeth(page, r, across, down) {
+  const card = await page.locator('.pan-the').evaluate((e) => {
+    for (const over of document.querySelectorAll('.pan-nguoi, .pan-loi, .pan-net')) over.style.visibility = 'hidden';
+    e.scrollIntoView({ block: 'center', behavior: 'instant' });
+    window.scrollTo({ top: Math.round(window.scrollY), behavior: 'instant' });
+    const b = e.getBoundingClientRect();
+    return { x: b.x, y: b.y, width: b.width, height: b.height, dpr: window.devicePixelRatio };
+  });
+  const { data, info } = await sharp(await page.screenshot()).raw().toBuffer({ resolveWithObject: true });
+  const ground = (x, y) => data[(y * info.width + x) * info.channels + 1] < 150; // green: paper 251, the red field 67
+  const [left, top, right, bottom] = [card.x, card.y, card.x + card.width, card.y + card.height].map((v) => Math.round(v * card.dpr));
+  const inside = Math.round(0.6 * card.dpr);
+  const radius = r * card.width * card.dpr;
+  const edges = {
+    top: [across, right - left, (i) => ground(left + i, top + inside)], bottom: [across, right - left, (i) => ground(left + i, bottom - 1 - inside)],
+    left: [down, bottom - top, (i) => ground(left + inside, top + i)], right: [down, bottom - top, (i) => ground(right - 1 - inside, top + i)],
+  };
+  const out = [];
+  for (const [edge, [steps, length, open]] of Object.entries(edges)) {
+    const holes = [];
+    for (let i = 0; i < length; i++) if (open(i)) { if (i && open(i - 1)) holes.at(-1)[1] = i + 1; else holes.push([i, i + 1]); }
+    if (holes.length !== steps + 1) { out.push(`${edge}: ${holes.length} holes, not ${steps + 1}`); continue; }
+    holes.forEach(([from, to], i) => {
+      const at = (i * length) / steps;
+      const want = [Math.max(0, at - 0.97 * radius), Math.min(length, at + 0.97 * radius)]; // on a corner: the half of a hole that lies on the card
+      if (Math.abs(from - want[0]) > 1.5 * card.dpr || Math.abs(to - want[1]) > 1.5 * card.dpr) out.push(`${edge}: hole ${i} from ${from} to ${to}, not ${want.map(Math.round).join(' to ')}`);
+    });
+  }
+  return out;
+}
+
+test('the teeth of the stamp: round holes at even steps along all four edges, one on every corner, on both sides', async ({ browser, baseURL, playwright }) => {
+  test.setTimeout(90_000);
+  // Safari, the browser of every iPhone, had closed the last edge: it rounds the tile of a repeated background to whole pixels. Its engine
+  // is measured where it is installed (pnpm exec playwright install webkit); Chromium alone would not have seen it, so the paper may not be tiled at all.
+  const webkit = existsSync(playwright.webkit.executablePath()) ? await playwright.webkit.launch() : null;
+  if (!webkit) test.info().annotations.push({ type: 'not measured', description: 'WebKit is not installed here' });
+  const bad = [];
+  for (const engine of [browser, webkit].filter(Boolean)) {
+    for (const [width, height, deviceScaleFactor, r, across, down] of [[402, 874, 3, 0.6 / 35, 19, 28], [834, 1194, 2, 0.7 / 70, 33, 24], [1440, 900, 2, 0.7 / 70, 33, 24]]) {
+      const ctx = await engine.newContext({ baseURL, viewport: { width, height }, deviceScaleFactor, reducedMotion: 'reduce' });
+      const page = await ctx.newPage();
+      await page.goto('index.html');
+      for (const side of ['vn', 'ep']) {
+        await page.click(`[data-mat="${side}"]`);
+        bad.push(...(await teeth(page, r, across, down)).map((f) => `${engine.browserType().name()}, ${width} px, ${side}, ${f}`));
+        if (await page.locator(`.pan-mat.${side}`).evaluate((e) => getComputedStyle(e).backgroundImage !== 'none')) bad.push(`${side}: the paper is a background again, not a drawing (.pan-rang)`);
+      }
+      await ctx.close();
+    }
+  }
+  await webkit?.close();
+  expect(bad).toEqual([]);
+});
 
 test('on paper: the colours of the legend are printed, the stamp is not cut by the end of a page, no buttons', async ({ page }) => {
   await page.goto('index.html');
